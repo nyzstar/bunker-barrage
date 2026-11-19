@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Arc Defense</title>
+<title>Bunker Barrage</title>
 <style>
 html,body{margin:0;height:100%;background:#cdbd9c;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
 canvas{position:fixed;inset:0;display:block;touch-action:none}
@@ -200,6 +200,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 @media (hover:hover) and (pointer:fine){
 .chip.pas{font-size:11.5px}.stat span{font-size:11px}.btn.sec small{font-size:11.5px}.ver{font-size:11px}.tile{font-size:11px}.tile em{font-size:11px}.tile u{font-size:11px}.ff{font-size:11px}#fc{font-size:11.5px}.card h4{font-size:11.5px}.ec b{font-size:11px}.ec i{font-size:10px}.wcard .tag{font-size:10px}.wcard .t{font-size:11.5px}.wcard .fin{font-size:11px}.pas div{font-size:11px}
 }
+@media (orientation:landscape){#coach{bottom:auto;top:78px}}
 </style>
 </head>
 <body>
@@ -279,8 +280,8 @@ const skyCv = document.createElement('canvas'); skyCv.width = 4; skyCv.height = 
 const skyTex = new THREE.CanvasTexture(skyCv); scene.background = skyTex;
 function resize() {
   const w = innerWidth, h = innerHeight, portrait = w < h;
-  cam.back = portrait ? 190 : 170; cam.height = portrait ? 165 : 120; cam.ahead = portrait ? 330 : 300;
-  camera.fov = portrait ? 66 : 50; camera.aspect = w / h; camera.updateProjectionMatrix();
+  cam.back = portrait ? 190 : 190; cam.height = portrait ? 165 : 105; cam.ahead = portrait ? 330 : 270;
+  camera.fov = portrait ? 66 : 44; camera.aspect = w / h; camera.updateProjectionMatrix();
   renderer.setPixelRatio(pixelRatio); renderer.setSize(w, h);
   const pitch = Math.atan(cam.height / (cam.back + cam.ahead));
   const hz = clamp((1 - Math.tan(pitch) / Math.tan(camera.fov * D2R / 2)) / 2, 0.02, 0.9);
@@ -1253,7 +1254,7 @@ const ACTS = [
 const RANGE = 'A preview of what your weapons become at Tier 3, level 5. Nothing you do here is kept.';
 const APL = 4;   // levels per act
 const LEVELS = [
-  { name: 'OUTPOST', waves: 4, pool: ['jeep'], unlock: 'flk', intro: 'Gun trucks rush the base. Learn to track them.' },
+  { name: 'OUTPOST', waves: 4, pool: ['jeep', 'jeep', 'bike'], unlock: 'flk', intro: 'Gun trucks rush the base. Learn to track them.' },
   { name: 'SWARM', rec: ['flk'], why: 'triple damage to drones, where cannon fire does half', waves: 4, pool: ['jeep', 'drone', 'drone', 'bike'], unlock: 'msl', intro: 'Drone swarms and scout bikes. Flak bursts shred the drones.' },
   { name: 'CONVOY', rec: ['msl'], why: 'splash sets off fuel trucks and catches bikes', waves: 4, pool: ['truck', 'truck', 'jeep', 'bike', 'drone'], unlock: 'lsr', intro: 'Fuel trucks explode. Pop them beside other vehicles.' },
   { name: 'ARMOUR', rec: ['lsr'], why: 'double damage to armour, where cannon fire does 30%', waves: 5, pool: ['tank', 'apc', 'jeep', 'truck', 'drone'], boss: 'mammoth', unlock: 'air', intro: 'Tanks shell you as they advance; APCs unload gun trucks. The heavy tank is only weak just after it fires.' },
@@ -1268,12 +1269,23 @@ const LEVELS = [
 ];
 const DEV = /dev/.test(location.hash);
 const freshSave = () => ({ w: { gun: { m: 1, l: 1 } }, rpd: 0, atk: 0, rng: 0, done: [], spent: 0, load: [] });
+// saved progress lives in the host portal's data module when its SDK is present, and in the browser's own storage otherwise
+let CG = null, cgOn = false;
+const STORE = {
+  get: k => { try { return CG ? CG.data.getItem(k) : localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { if (CG) CG.data.setItem(k, v); else localStorage.setItem(k, v); } catch (e) {} }
+};
+const cgPlay = on => { if (!CG || on === cgOn) return; cgOn = on; try { on ? CG.game.gameplayStart() : CG.game.gameplayStop(); } catch (e) {} };
 let SAVE = freshSave();
-try {
-  let j = JSON.parse(localStorage.getItem('arcdef_camp3'));
-  if (!j) { const o = JSON.parse(localStorage.getItem('arcdef_camp2')); if (o && o.w && o.done) { o.done = o.done.filter((_, i) => i !== 2 && i !== 7 && i !== 12); o.spent = Math.min(o.spent || 0, o.done.reduce((a, b) => a + (b || 0), 0)); j = o; } }
-  if (j && j.w && j.done) SAVE = j;
-} catch (e) {}
+function loadSave() {
+  SAVE = freshSave();
+  try {
+    let j = JSON.parse(STORE.get('arcdef_camp3'));
+    if (!j) { const o = JSON.parse(STORE.get('arcdef_camp2')); if (o && o.w && o.done) { o.done = o.done.filter((_, i) => i !== 2 && i !== 7 && i !== 12); o.spent = Math.min(o.spent || 0, o.done.reduce((a, b) => a + (b || 0), 0)); j = o; } }
+    if (j && j.w && j.done) SAVE = j;
+  } catch (e) {}
+}
+loadSave();
 // temporary test mode: every level open, every weapon owned, 99 stars; nothing is saved and real progress is untouched
 let TEST = false, REAL = null;
 function setTest(on) {
@@ -1282,7 +1294,7 @@ function setTest(on) {
   else SAVE = REAL;
   TEST = on;
 }
-function save() { if (TEST) return; try { localStorage.setItem('arcdef_camp3', JSON.stringify(SAVE)); } catch (e) {} }
+function save() { if (TEST) return; STORE.set('arcdef_camp3', JSON.stringify(SAVE)); }
 const unlockedW = () => WEAP.filter(k => SAVE.w[k]);
 const starsLeft = () => SAVE.done.reduce((a, b) => a + (b || 0), 0) - SAVE.spent;
 const capOf = k => PASS.includes(k) ? RPDMAX : MAXL;
@@ -1417,7 +1429,7 @@ function svTake(u) {
 function startSurvival() {
   newGame(0, [], { name: 'SURVIVAL', surv: 1, waves: Infinity, pool: ['jeep'] }); S.sector = 0; S.mod = null; S.seed = Math.floor(Math.random() * 4); S.next = svPlan(1);
   SAVE.sv = SAVE.sv || { wave: 0, score: 0, runs: 0 }; SAVE.sv.runs++; save();
-  phase = 'play'; $('overlay').classList.add('hide'); $('toasts').textContent = ''; sfx('start'); perf.n = perf.t = 0; drag = null; svDrop();
+  phase = 'play'; $('overlay').classList.add('hide'); $('toasts').textContent = ''; sfx('start'); perf.n = perf.t = 0; drag = null; cgPlay(true); svDrop();
 }
 // spread three crates so that none sits on the current aim line
 // crates ignore fire until the player gives any input after the drop begins, so nothing is picked by accident
@@ -1428,7 +1440,8 @@ function startWave() {
   S.wave++; const L = S.L, last = S.wave === L.waves, rg = L.range ? 1 : 0; let cum = S.wave - 1, inAct = S.wave - 1;
   for (let i = 0; i < S.level; i++) { cum += LEVELS[i].waves; if (Math.floor(i / APL) === S.act) inAct += LEVELS[i].waves; }
   S.hpM = (rg ? 14 : ACTM[S.act]) * (1 + 0.07 * inAct); S.spdM = 1 + Math.min(0.4, cum * 0.006); S.dmgM = 1.5 * (1 + S.act * 0.5 + 0.02 * inAct);
-  S.queue = genWave((Math.min(22, 1.5 + 0.6 * cum) + rg * 5) * (S.level === 0 ? 0.8 : 1), L, last); S.wt = 0; S.mode = 'wave';
+  if (S.level === 0) { S.hpM *= 0.6; S.dmgM *= 0.65; }
+  S.queue = genWave((Math.min(22, 1.5 + 0.6 * cum) + rg * 5) * (S.level === 0 ? 1.4 : 1), L, last); S.wt = 0; S.mode = 'wave';
   banner(last ? (L.boss ? 'FINAL WAVE — BOSS' : 'FINAL WAVE') : `WAVE ${S.wave} OF ${L.waves}`, last ? '#ff9a8a' : '#fff');
   if (last && L.boss) sfx('alarm');
   if (S.act >= 1 && !rg) hint('vet', 'RED VETERANS ARE TOUGHER AND FIRE FASTER', '#ff9a8a');
@@ -2052,7 +2065,7 @@ function showOverlay(title, lines, cta) {
 
 // ---------- input ----------
 const body = $('ov-body');
-function screen(title, lines, build, cls) { showOverlay(title, lines, ''); $('overlay').classList.remove('home', 'levels', 'armory', 'panel'); coach(); $('fc').style.display = 'none'; document.querySelectorAll('.hint').forEach(e => e.remove()); if (phase !== 'paused') { crateLabels.forEach(l => l.visible = false); if (phase === 'menu' && S) { S.shake = S.hurt = S.flash = 0; S.units = S.units.filter(u => !u.def.crate); }; } if (cls) $('overlay').classList.add(cls); $('overlay').scrollTop = 0; body.textContent = ''; if (build) build(); }
+function screen(title, lines, build, cls) { cgPlay(false); showOverlay(title, lines, ''); $('overlay').classList.remove('home', 'levels', 'armory', 'panel'); coach(); $('fc').style.display = 'none'; document.querySelectorAll('.hint').forEach(e => e.remove()); if (phase !== 'paused') { crateLabels.forEach(l => l.visible = false); if (phase === 'menu' && S) { S.shake = S.hurt = S.flash = 0; S.units = S.units.filter(u => !u.def.crate); }; } if (cls) $('overlay').classList.add(cls); $('overlay').scrollTop = 0; body.textContent = ''; if (build) build(); }
 const coachEl = document.createElement('div'); coachEl.id = 'coach'; coachEl.className = 'hide'; document.body.appendChild(coachEl);
 function coach(title, sub, hand) { if (!title) { coachEl.className = 'hide'; return; } coachEl.innerHTML = `${title}<small>${sub || ''}</small>${hand ? '<div class="hand"></div>' : ''}`; coachEl.className = ''; }
 const mk = (tag, cls, html, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; (parent || body).appendChild(e); return e; };
@@ -2068,14 +2081,14 @@ function screenHome() {
   phase = 'menu'; const done = SAVE.done.length, total = LEVELS.length, earned = SAVE.done.reduce((a, b) => a + (b || 0), 0), nw = Object.keys(SAVE.w).length;
   screen('', [], () => {
     const lg = mk('div', 'logo');
-    mk('div', 'k', 'TURRET COMMAND', lg); mk('div', 't', 'ARC<span>DEFENSE</span>', lg); mk('div', 'bar', '', lg);
+    mk('div', 'k', 'TURRET COMMAND', lg); mk('div', 't', 'BUNKER<span>BARRAGE</span>', lg); mk('div', 'bar', '', lg);
     mk('div', 's', TEST ? 'TEST MODE · every level open, nothing is saved' : 'Hold the line. Pick the right guns.', lg);
     const p = mk('div', 'hpanel');
     const st = mk('div', 'stats', '', p);
     mk('div', 'stat', `<b>${Math.min(done, total)}/${total}</b><span>LEVELS</span>`, st); mk('div', 'stat', `<b>★ ${earned}/${total * 3}</b><span>STARS</span>`, st); mk('div', 'stat', `<b>${nw}/7</b><span>WEAPONS</span>`, st);
     if (TEST) bt(`CHOOSE A LEVEL<small>ALL ${LEVELS.length} OPEN</small>`, screenLevels, 'btn play', p);
     else if (done >= total) bt('REPLAY<small>CAMPAIGN COMPLETE · IMPROVE YOUR STARS</small>', screenLevels, 'btn play', p);
-    else bt(`${done ? 'CONTINUE' : 'START CAMPAIGN'}<small>LEVEL ${done + 1} · ${LEVELS[done].name}</small>`, () => screenArmory(done), 'btn play', p);
+    else bt(`${done ? 'CONTINUE' : 'START CAMPAIGN'}<small>LEVEL ${done + 1} · ${LEVELS[done].name}</small>`, () => done === 0 && !SAVE.done.length && !TEST ? startLevel(0, []) : screenArmory(done), 'btn play', p);
     { const open = done >= APL || TEST, sv = SAVE.sv; const b = bt(open ? `SURVIVAL<small>${sv && sv.wave ? 'BEST: WAVE ' + sv.wave + ' · SCORE ' + sv.score : 'ENDLESS WAVES · DRAFT YOUR TURRET'}</small>` : `SURVIVAL<small>UNLOCKS AFTER LEVEL ${APL}</small>`, startSurvival, 'btn sec surv' + (open ? '' : ' off'), p); b.disabled = !open; }
     if (!TEST) bt('LEVELS', screenLevels, 'btn sec', p);
     const r = mk('div', 'hrow', '', p);
@@ -2141,7 +2154,7 @@ function screenArmory(i) {
 function startLevel(i, load) {
   SAVE.load = load.slice(); save(); newGame(i, load); phase = 'play'; $('fc').style.display = 'none';
   S.tut = !TEST && i === 0 && !SAVE.done.length ? 1 : 0; S.tutA = 0; S.tutT = 25; S.tutP = 0;
-  $('overlay').classList.add('hide'); $('toasts').textContent = ''; sfx('start'); perf.n = perf.t = 0; drag = null;
+  $('overlay').classList.add('hide'); $('toasts').textContent = ''; sfx('start'); perf.n = perf.t = 0; drag = null; cgPlay(true);
 }
 const soundBtn = (parent, cls) => bt(AU.on ? 'SOUND ON' : 'SOUND OFF', b => { $('mute').dispatchEvent(new Event('pointerdown')); b.textContent = AU.on ? 'SOUND ON' : 'SOUND OFF'; }, cls || 'btn', parent);
 function winLevel() {
@@ -2180,7 +2193,7 @@ function pause() {
 }
 function resume() {
   if (phase !== 'paused') return;
-  phase = 'play'; $('overlay').classList.add('hide'); lastT = performance.now(); perf.n = perf.t = 0; drag = null;
+  phase = 'play'; $('overlay').classList.add('hide'); lastT = performance.now(); perf.n = perf.t = 0; drag = null; cgPlay(true);
 }
 $('pause').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); audioInit(); pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
@@ -2269,12 +2282,24 @@ newGame();
 // a few parked vehicles behind the title screen
 [['tank', -0.35, 300], ['jeep', 0.1, 210], ['truck', 0.45, 360], ['heli', -0.1, 420], ['jeep', -0.6, 420], ['arty', 0.25, 560]].forEach(e => { const u = unit(e[0], e[1], e[2]); u.yaw = Math.atan2(-u.x, u.y); });
 screenHome();
+// portal SDK, when the host page provides one: move saving to its data module, carrying over any local save
+(async () => {
+  try {
+    const sdk = window.CrazyGames && window.CrazyGames.SDK; if (!sdk) return;
+    await sdk.init(); if (sdk.environment === 'disabled') return;
+    const local = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    for (const k of ['arcdef_camp3', 'arcdef_mil_best']) { let v = null; try { v = sdk.data.getItem(k); } catch (e) {} if (v == null && local(k) != null) try { sdk.data.setItem(k, local(k)); } catch (e) {} }
+    CG = sdk;
+    if (phase === 'menu' && !TEST) { loadSave(); screenHome(); }
+    try { sdk.game.loadingStop(); } catch (e) {}
+  } catch (e) {}
+})();
 resize();
 requestAnimationFrame(frame);
 window.__go = (i, w, load, rpd, atk, rng) => { Object.assign(SAVE.w, w || {}); SAVE.rpd = rpd || SAVE.rpd; SAVE.atk = atk || SAVE.atk || 0; SAVE.rng = rng || SAVE.rng || 0; for (let q = 0; q < i; q++) SAVE.done[q] = SAVE.done[q] || 3; startLevel(i, load || unlockedW().slice(-MAXW)); };
 window.__arm = i => screenArmory(i);
 window.__boss = type => { const u = unit(type, 0, 520); S.boss = u; S.queue = []; S.mode = 'wave'; S.lastT = 1e9; return true; };
-window.__G = G; window.__T = T; window.__head = head; window.__cam = cam; window.__S = () => S; window.__unitMat = unitMat; window.__DEF = DEF;
+window.__G = G; window.__T = T; window.__head = head; window.__cam = cam; window.__camera = camera; window.__S = () => S; window.__unitMat = unitMat; window.__DEF = DEF;
 window.__dlog = () => { const o = Object.assign({}, DLOG); for (const k in DLOG) delete DLOG[k]; return o; };
 window.__dbg = () => ({ t: +S.t.toFixed(2), phase, level: S.level + 1, wave: S.wave + '/' + S.L.waves, hp: Math.round(S.hp), mode: S.mode, units: S.units.length, up: Object.fromEntries(UPK.filter(k => S.up[k]).map(k => [k, S.up[k]])), save: JSON.stringify(SAVE), ov: $('ov-title').textContent });
 window.__surv = () => startSurvival();
