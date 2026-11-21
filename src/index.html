@@ -201,6 +201,9 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 .chip.pas{font-size:11.5px}.stat span{font-size:11px}.btn.sec small{font-size:11.5px}.ver{font-size:11px}.tile{font-size:11px}.tile em{font-size:11px}.tile u{font-size:11px}.ff{font-size:11px}#fc{font-size:11.5px}.card h4{font-size:11.5px}.ec b{font-size:11px}.ec i{font-size:10px}.wcard .tag{font-size:10px}.wcard .t{font-size:11.5px}.wcard .fin{font-size:11px}.pas div{font-size:11px}
 }
 @media (orientation:landscape){#coach{bottom:auto;top:78px}}
+.nextc h4{margin-bottom:6px}.nextc p{margin:0 0 6px;font-size:13px;line-height:1.35;opacity:.86}.nextc p.ld{margin:0;opacity:1}.nextc p.ld b{color:#ffd24a}
+.nxrow .btn:last-child{flex:1.6}
+@media(max-height:680px){#ov-body .hrow.exit{position:sticky;bottom:4px;z-index:3;background:rgba(14,12,8,.92);border-radius:12px}}
 </style>
 </head>
 <body>
@@ -1440,7 +1443,7 @@ function startWave() {
   S.wave++; const L = S.L, last = S.wave === L.waves, rg = L.range ? 1 : 0; let cum = S.wave - 1, inAct = S.wave - 1;
   for (let i = 0; i < S.level; i++) { cum += LEVELS[i].waves; if (Math.floor(i / APL) === S.act) inAct += LEVELS[i].waves; }
   S.hpM = (rg ? 14 : ACTM[S.act]) * (1 + 0.07 * inAct); S.spdM = 1 + Math.min(0.4, cum * 0.006); S.dmgM = 1.5 * (1 + S.act * 0.5 + 0.02 * inAct);
-  if (S.level === 0) { S.hpM *= 0.6; S.dmgM *= 0.65; }
+  if (S.level === 0) { S.hpM *= 0.6; S.dmgM *= 0.3; }   // the first level forgives a player who is still reading the screen
   S.queue = genWave((Math.min(22, 1.5 + 0.6 * cum) + rg * 5) * (S.level === 0 ? 1.4 : 1), L, last); S.wt = 0; S.mode = 'wave';
   banner(last ? (L.boss ? 'FINAL WAVE — BOSS' : 'FINAL WAVE') : `WAVE ${S.wave} OF ${L.waves}`, last ? '#ff9a8a' : '#fff');
   if (last && L.boss) sfx('alarm');
@@ -2115,10 +2118,14 @@ function screenLevels() {
     mk('p', 'note', 'Stars buy weapon levels (1★ each). A weapon at level 5 can move up a tier. Spend stars on the loadout screen.');
   }, 'levels');
 }
+function recLoad(i) {
+  const have = unlockedW(), rec = (LEVELS[i].rec || []).filter(k => have.includes(k));
+  return [...new Set(rec.concat((SAVE.load || []).filter(k => have.includes(k)), have.slice().reverse()))].slice(0, MAXW);
+}
 function screenArmory(i) {
   phase = 'menu'; const L = LEVELS[i], have = unlockedW();
   const rec = (L.rec || []).filter(k => have.includes(k));
-  let sel = [...new Set(rec.concat((SAVE.load || []).filter(k => have.includes(k)), have.slice().reverse()))].slice(0, MAXW);
+  let sel = recLoad(i);
   const seen = new Set(); LEVELS.slice(0, i).forEach(q => q.pool.forEach(k => seen.add(k)));
   const byC = {}; [...new Set(L.pool)].forEach(k => (byC[CLS[k]] = byC[CLS[k]] || []).push(NAMES[k] + (seen.has(k) ? '' : ' (new)')));
   const intel = Object.keys(byC).map(c => `${c}: ${byC[c].join(', ')}`).join(' · ') + (L.boss ? ' · Boss on the last wave' : '');
@@ -2166,7 +2173,9 @@ function winLevel() {
   if (first && i % APL === APL - 1 && i < LEVELS.length - 1) act = `Act ${(i + 1) / APL + 1} unlocked.`;
   save(); sfx('evo'); setHum(0);
   const opts = ['gun'].concat(unlockedW()).filter(k => SAVE.w[k].l < MAXL).concat(PASS.filter(k => (SAVE[k] || 0) < RPDMAX)), last = i + 1 === LEVELS.length;
-  const next = () => { if (!last) screenArmory(i + 1); else screenHome(); };
+  const quick = !last && !TEST && i + 1 < APL;   // act 1: no loadout screen between levels
+  const go = () => { if (quick) startLevel(i + 1, recLoad(i + 1)); else if (!last) screenArmory(i + 1); else screenHome(); };
+  const next = go;
   screen('', [], () => {
     mk('div', 'ph', `<b>${last ? 'CAMPAIGN COMPLETE' : 'LEVEL CLEAR'}</b><span>LEVEL ${i + 1} · ${L.name}</span>`);
     mk('div', 'stars3', [1, 2, 3].map(q => `<i${q <= st ? ' class="f" style="animation-delay:' + (q * 0.18) + 's"' : ''}>★</i>`).join(''));
@@ -2174,11 +2183,14 @@ function winLevel() {
     if (news) mk('div', 'card newsc', news);
     if (act) mk('div', 'card newsc', `<b>${act.toUpperCase()}</b>Tougher enemies, and your new weapons start to matter.`);
     if (last) mk('div', 'card newsc', '<b>THE LINE HELD</b>More missions are on the way. Replay any level to improve your stars.');
-    if (opts.length) { const bc = mk('div', 'card'); mk('h4', '', '<span>BONUS</span><i>PICK ONE</i>', bc); const g = mk('div', 'wgrid', '', bc);
+    if (quick) { const N = LEVELS[i + 1], ld = ['gun'].concat(recLoad(i + 1)).map(k => UP[k].label).join(' + ');
+      mk('div', 'card nextc', `<h4><span>NEXT · LEVEL ${i + 2} · ${N.name}</span></h4><p>${N.intro}</p><p class="ld">Loadout: <b>${ld}</b></p>`); }
+    if (opts.length) { const bc = mk('div', 'card'); mk('h4', '', `<span>BONUS</span><i>${quick ? 'PICK ONE TO START' : 'PICK ONE'}</i>`, bc); const g = mk('div', 'wgrid', '', bc);
       opts.forEach(k => { const ps = PASS.includes(k), cur = ps ? SAVE[k] || 0 : SAVE.w[k].l, fin = !ps && SAVE.w[k].m === 3 && cur + 1 === MAXL;
         const c = mk('div', 'wcard', `<div class="n"><span>${UP[k].label}</span></div><div class="t">${fin ? '★ FINAL FORM · ' + FIN[k][0] : 'Level ' + cur + ' → ' + (cur + 1)}</div>`, g);
         c.addEventListener('click', () => { audioInit(); if (ps) SAVE[k] = cur + 1; else SAVE.w[k].l++; save(); sfx('pickup'); next(); }); }); }
-    bt(last ? 'DONE' : opts.length ? 'SKIP BONUS' : 'CONTINUE', next, opts.length ? 'btn sec exit' : 'btn play exit');
+    if (quick) { const r = mk('div', 'hrow exit nxrow'); bt('CHANGE LOADOUT', () => screenArmory(i + 1), 'btn', r); bt(opts.length ? 'NEXT LEVEL · SKIP BONUS' : 'NEXT LEVEL ›', go, opts.length ? 'btn sec' : 'btn play', r); }
+    else bt(last ? 'DONE' : opts.length ? 'SKIP BONUS' : 'CONTINUE', next, opts.length ? 'btn sec exit' : 'btn play exit');
   }, 'panel');
 }
 function pause() {
