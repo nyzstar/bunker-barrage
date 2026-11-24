@@ -78,10 +78,12 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 .btn.play:active{transform:translateY(4px);box-shadow:0 2px 0 #1f3d1c}
 .btn.play small{font-size:12px;letter-spacing:.08em;opacity:.92;margin-top:3px}
 .btn.sec.surv{border-color:#f0a040;color:#ffe9a8}
+#heatfx{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 90% 75% at 50% 42%,rgba(255,150,40,0) 55%,rgba(255,120,30,.22) 85%,rgba(255,90,20,.34) 100%);animation:hpulse 3.2s ease-in-out infinite alternate}@keyframes hpulse{from{opacity:.65}to{opacity:1}}
+#wxi{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translateX(-50%);z-index:5;pointer-events:none;width:min(340px,88vw);background:rgba(12,14,20,.78);border:1px solid rgba(255,255,255,.14);border-left:4px solid #7ad0ff;border-radius:12px;padding:10px 13px;color:#fff;font:600 13px/1.4 system-ui,sans-serif;transition:opacity .6s}#wxi b{display:block;font-weight:900;letter-spacing:.08em;font-size:15px;color:#cfe8ff;margin-bottom:3px}#wxi.hide{opacity:0}
 #wxb{position:fixed;right:auto!important;width:auto!important;top:calc(env(safe-area-inset-top) + 40px);left:50%;transform:translateX(-50%);z-index:6;font:800 11px/1 system-ui,sans-serif;letter-spacing:.1em;color:#e8f2ff;background:rgba(10,14,22,.55);padding:5px 10px;border-radius:12px;white-space:nowrap;display:none;pointer-events:none}
 #wxb i{display:inline-block;width:46px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-left:7px;vertical-align:1px;overflow:hidden}#wxb i b{display:block;height:100%;background:#ff8a3a}#wxb.jam{color:#9ad0ff}
 .wxc{border-left:4px solid #7ad0ff}.wxc h4 span{color:#9ad8ff}.wxc .gb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wxc .gb em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:8px;background:rgba(120,220,140,.16);color:#b6f09c}.wxc .gb em.b{background:rgba(255,110,90,.16);color:#ffa898}
-.wcard.pick{cursor:pointer}.wcard.pick.off{opacity:.45;filter:saturate(.3)}.wcard .wt{font-size:10px;font-weight:800;letter-spacing:.06em;margin-top:3px}.wcard .wt.g{color:#b6f09c}.wcard .wt.b{color:#ffa898}
+.wcard.pick{cursor:pointer}.wcard.pick.off{opacity:.45;filter:saturate(.3)}.wcard .wt{font-size:10px;font-weight:800;letter-spacing:.06em;margin-top:3px}.wcard .wt.g{color:#b6f09c}.wcard .wt.b{color:#ffa898}.wcard .wt.m{color:#ffc36a}.wxc .gb em.m{background:rgba(255,180,80,.16);color:#ffc36a}
 .btn.sec.dly{border-color:#7ad0ff;color:#d8f0ff}.btn.sec.dly.fresh{box-shadow:0 0 0 1px #7ad0ff,0 0 18px rgba(122,208,255,.35)}.newsc.dly b{color:#9ad8ff}
 .btn.sec small{font-size:10.5px;letter-spacing:.08em;opacity:.85;margin-top:2px}
 .btn.sec.off{opacity:.5}
@@ -974,7 +976,7 @@ const beamCoreMat = new THREE.MeshBasicMaterial({ color: 0xfff0e0, fog: false })
 const beamMidMat = new THREE.MeshBasicMaterial({ color: 0xff3020, map: flowTex, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
 const beamHaloMat = new THREE.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
 const ringGeoB = new THREE.TorusGeometry(1, 0.16, 5, 18), beamRingMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
-const beamPool = [];
+const beamPool = [], _hotC = new THREE.Color(0xfff6d8);
 for (let i = 0; i < 5; i++) {
   const g = new THREE.Group(), c = new THREE.Mesh(cylGeo, beamCoreMat), m = new THREE.Mesh(cylGeo, beamMidMat), h = new THREE.Mesh(cylGeo, beamHaloMat);
   const mk = () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); sp.visible = false; scene.add(sp); return sp; };
@@ -1218,7 +1220,8 @@ const hinted = {};
 function banner(text, col) {
   if (phase !== 'play') return;
   const d = document.createElement('div'); d.className = 'hint'; d.style.color = col || '#fff'; const sp = document.createElement('span'); sp.textContent = text; d.appendChild(sp);
-  d.style.top = (17 + (document.querySelectorAll('.hint').length % 3) * 5) + '%';
+  let y = innerHeight * 0.17; document.querySelectorAll('.hint').forEach(o => { y = Math.max(y, o.offsetTop + o.offsetHeight + 4); });   // stack under any banner still showing
+  d.style.top = Math.min(y, innerHeight * 0.45) + 'px';
   document.body.appendChild(d); setTimeout(() => d.remove(), 2900);
 }
 // first-time tips queue up one at a time, so several new enemy types in one wave never print on top of each other
@@ -1291,10 +1294,10 @@ const OPS = [
 ];
 // weather: every daily op runs under one; it changes what you see and which weapons pay off
 const WX = {
-  snow: { name: 'BLIZZARD', icon: '❄', short: 'whiteout, slow ground units', hpK: 0.85, desc: 'Whiteout: you can only see and shoot 520 m out, so long-range enemies move in closer. Ground units wade through snow at 65% speed.', good: ['gun', 'flk', 'lsr'], bad: ['rail', 'air'], vis: 520, gspd: 0.6, fog: [40, 640], sky: { top: '#8796a8', mid: '#c9d3de', haze: '#e6ecf2' }, light: 0.95, gnd: [1.35, 1.42, 1.55], ridge: [1.3, 1.36, 1.45], fx: 'snow' },
-  sand: { name: 'SANDSTORM', icon: '🌪', short: 'laser scatters, missiles drift', hpK: 0.9, desc: 'Dust scatters the laser to 60% range and throws missiles off course. Gusts toss aircraft around.', good: ['gun', 'flk', 'rail'], bad: ['lsr', 'msl'], lsrR: 0.6, mslW: 1, airG: 1, fog: [60, 900], sky: { top: '#7a5a34', mid: '#b98e58', haze: '#d2aa72' }, light: 0.85, gnd: [1.05, 0.92, 0.72], ridge: [1.15, 0.88, 0.6], fx: 'sand' },
-  storm: { name: 'THUNDERSTORM', icon: '⚡', short: 'lightning hits enemies, can jam you', desc: 'Lightning strikes an enemy every few seconds and your EMP recharges twice as fast. Some strikes hit your bunker and jam one weapon for 3 s.', good: ['emp', 'rail'], bad: [], bolt: 1, empK: 0.5, fog: [160, 1250], sky: { top: '#141a24', mid: '#323d4c', haze: '#4f5b6a' }, light: 0.55, gnd: [0.62, 0.66, 0.72], ridge: [0.3, 0.34, 0.42], fx: 'rain' },
-  heat: { name: 'HEATWAVE', icon: '☀', short: 'laser overheats, trucks burn big', hpK: 0.95, desc: 'The laser overheats after 3 s on target and needs 2 s to cool; aim off to vent it. Fuel trucks blow up twice as big, and more of them come.', good: ['msl', 'flk'], bad: ['lsr'], heat: 1, bombK: 2, more: ['truck', 'truck'], fog: [260, 1500], sky: { top: '#3d78b8', mid: '#e6c491', haze: '#f2d09a' }, light: 1.1, gnd: [1.12, 1.0, 0.86], ridge: [0.95, 0.8, 0.62], fx: 'heat' }
+  snow: { name: 'BLIZZARD', icon: '❄', short: 'whiteout, slow ground units', tag: 'RANGE 520 M', hpK: 0.85, desc: 'Whiteout: you can only see and shoot 520 m out, so long-range enemies move in closer. Ground units wade through snow at 65% speed.', good: ['gun', 'flk', 'lsr'], bad: ['rail', 'air'], vis: 520, gspd: 0.6, fog: [40, 640], sky: { top: '#8796a8', mid: '#c9d3de', haze: '#e6ecf2' }, light: 0.95, gnd: [1.35, 1.42, 1.55], ridge: [1.3, 1.36, 1.45], fx: 'snow' },
+  sand: { name: 'SANDSTORM', icon: '🌪', short: 'laser scatters, missiles drift', tag: 'LASER & MISSILES WEAK', hpK: 0.9, desc: 'Dust scatters the laser to 60% range and throws missiles off course. Gusts toss aircraft around.', good: ['gun', 'flk', 'rail'], bad: ['lsr', 'msl'], lsrR: 0.6, mslW: 1, airG: 1, fog: [60, 900], sky: { top: '#7a5a34', mid: '#b98e58', haze: '#d2aa72' }, light: 0.85, gnd: [1.05, 0.92, 0.72], ridge: [1.15, 0.88, 0.6], fx: 'sand' },
+  storm: { name: 'THUNDERSTORM', icon: '⚡', short: 'lightning hits enemies, can jam you', tag: 'EMP ×2 · JAM RISK', desc: 'Lightning strikes an enemy every few seconds and your EMP recharges twice as fast. Some strikes hit your bunker and jam one weapon for 3 s.', good: ['emp', 'rail'], bad: [], bolt: 1, empK: 0.5, fog: [160, 1250], sky: { top: '#141a24', mid: '#323d4c', haze: '#4f5b6a' }, light: 0.55, gnd: [0.62, 0.66, 0.72], ridge: [0.3, 0.34, 0.42], fx: 'rain' },
+  heat: { name: 'HEATWAVE', icon: '☀', short: 'laser overcharges, trucks burn big', tag: 'TRUCKS BLOW ×2', hpK: 0.95, desc: 'The laser overcharges: it fires only at targets, and does up to +50% damage as it heats. Burn for 4 s straight and it shuts down for 2.5 s. Aim off for a moment to vent. Fuel trucks blow up twice as big, and more of them come.', good: ['msl', 'flk'], bad: [], mixed: ['lsr'], heat: 1, bombK: 2, more: ['truck', 'truck'], fog: [260, 1500], sky: { top: '#b9773c', mid: '#f0c27e', haze: '#f6d7a2' }, light: 1.15, gnd: [1.12, 1.0, 0.86], ridge: [0.95, 0.8, 0.62], fx: 'heat' }
 };
 const WXK = ['snow', 'sand', 'storm', 'heat'];
 const wxOf = n => { let i = ((n + Math.floor(n / 8)) % 4 + 4) % 4; const no = opOf(n).nowx || []; while (no.includes(WXK[i])) i = (i + 1) % 4; return WXK[i]; };   // shifts against the op cycle, so an op comes back in different weather; some ops skip weather that breaks them
@@ -1359,6 +1362,12 @@ const RNN = 700, rnPos = new Float32Array(RNN * 6), rnGeo = new THREE.BufferGeom
 const rnLines = new THREE.LineSegments(rnGeo, new THREE.LineBasicMaterial({ color: 0xa8bcd4, transparent: true, opacity: 0.45, fog: false })); rnLines.frustumCulled = false; rnLines.visible = false; scene.add(rnLines);
 const boltCore = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xf4faff, fog: false })), boltGlow = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x8fc4ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
 const boltLine = new THREE.Group(); boltLine.add(boltGlow, boltCore); boltLine.visible = false; scene.add(boltLine);
+const sunDisc = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,240,1)'); r.addColorStop(0.16, 'rgba(255,250,215,1)'); r.addColorStop(0.24, 'rgba(255,214,140,.75)'); r.addColorStop(0.55, 'rgba(255,170,80,.22)'); r.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+  sp.position.set(270, 400, -3600); sp.scale.set(1400, 1400, 1); sp.visible = false; scene.add(sp); return sp; })();
+const wxIntro = document.createElement('div'); wxIntro.id = 'wxi'; wxIntro.className = 'hide'; document.body.appendChild(wxIntro);
+const heatFx = document.createElement('div'); heatFx.id = 'heatfx'; heatFx.style.display = 'none'; document.body.appendChild(heatFx);
 let wxMode = null, boltFx = 0;
 const WB = { x: 700, y0: 0, y1: 420, z0: -1150, z1: 240 };
 function wxSeed(i, any) {
@@ -1368,9 +1377,10 @@ function wxSeed(i, any) {
   else { wxPos[o + 1] = any ? wxPos[o + 1] : 0; wxVel[o] = rand(-6, 6); wxVel[o + 1] = rand(10, 28); wxVel[o + 2] = rand(-6, 6); }
 }
 function wxFxSet(mode) {
+  sunDisc.visible = mode === 'heat'; heatFx.style.display = mode === 'heat' ? 'block' : 'none';
   wxMode = mode; wxPts.visible = mode === 'snow' || mode === 'sand' || mode === 'heat'; rnLines.visible = mode === 'rain';
-  if (wxPts.visible) { for (let i = 0; i < WXN; i++) wxSeed(i, 1); wxGeo.setDrawRange(0, mode === 'heat' ? 160 : mode === 'sand' ? 700 : WXN);
-    wxMat.color.set(mode === 'snow' ? 0xffffff : mode === 'sand' ? 0xd8b27a : 0xfff0c8); wxMat.size = mode === 'snow' ? 9 : mode === 'sand' ? 6 : 3.5; wxMat.opacity = mode === 'heat' ? 0.5 : 0.85; }
+  if (wxPts.visible) { for (let i = 0; i < WXN; i++) wxSeed(i, 1); wxGeo.setDrawRange(0, mode === 'heat' ? 420 : mode === 'sand' ? 700 : WXN);
+    wxMat.color.set(mode === 'snow' ? 0xffffff : mode === 'sand' ? 0xd8b27a : 0xffc070); wxMat.size = mode === 'snow' ? 9 : mode === 'sand' ? 6 : 7; wxMat.opacity = mode === 'heat' ? 0.4 : 0.85; }
   if (rnLines.visible) for (let i = 0; i < RNN; i++) { const o = i * 6; rnPos[o] = rand(-WB.x, WB.x); rnPos[o + 1] = rand(0, WB.y1); rnPos[o + 2] = rand(WB.z0, WB.z1); }
 }
 function wxFx(dt) {
@@ -1387,6 +1397,7 @@ function wxFx(dt) {
       rnPos[o + 3] = rnPos[o] + 5; rnPos[o + 4] = rnPos[o + 1] + 34; rnPos[o + 5] = rnPos[o + 2]; }
     rnGeo.attributes.position.needsUpdate = true;
   }
+  if (sunDisc.visible) { const k = 1 + 0.04 * Math.sin(lastT * 0.0021); sunDisc.scale.set(1400 * k, 1400 * k, 1); }
   boltFx = Math.max(0, boltFx - dt); boltLine.visible = boltFx > 0 && (boltFx > 0.12 || boltFx % 0.06 > 0.025);   // flickers out
 }
 function boltTo(x, h, z) {
@@ -1417,6 +1428,7 @@ function newGame(li, load, LS) {
   if (L.surv) { S.surv = 1; S.act = 0; S.kills = 0; for (const k in DLOG) delete DLOG[k]; }
   for (const k of UPK) S.pm[k] = Math.pow(2.5, S.mk[k] - 1);     // each mark is 2.5x the last
   if (L.daily) setWx(L.wx, L.sc); else applyAct(S.act);
+  hintQ.length = 0; document.querySelectorAll('.hint').forEach(e => e.remove());
   S.wx = L.daily ? WX[L.wx] : null; S.boltT = 4; S.jam = null; S.heat = 0; S.lsrOff = 0; S.bolts = 0;
   shocks.forEach(s => s.m.visible = false); crateLabels.forEach(s => s.visible = false);
 }
@@ -1533,7 +1545,7 @@ function startSurvival() {
 function crateHold() { if (S.mode !== 'drop' || S.holdA == null) return false; if (drag || keys.left || keys.right || (mouseNx != null ? S.mMove : Math.abs(S.aim - S.holdA) > 0.05)) { S.holdA = null; return false; } return true; }
 function crateC() { let best = 0, bd = -1; for (let c = -0.35; c <= 0.351; c += 0.05) { const d = Math.min(...[-0.5, 0, 0.5].map(o => Math.abs(c + o - S.aim))); if (d > bd + 1e-6) { bd = d; best = c; } } return best; }
 function startWave() {
-  if (S.wx && !S.wave) { const X = S.wx, S0 = S; setTimeout(() => { if (S === S0) banner(`${X.icon} ${X.name} · ${X.short.toUpperCase()}`, '#cfe6ff'); }, 900); }
+  if (S.wx && !S.wave) { const X = S.wx, S0 = S; wxIntro.innerHTML = `<b>${X.icon} ${X.name}</b>${X.desc}`; wxIntro.className = ''; clearTimeout(wxIntro._t); wxIntro._t = setTimeout(() => { wxIntro.className = 'hide'; }, 7000); }
   if (S.surv) return svStartWave();
   S.wave++; const L = S.L, last = S.wave === L.waves, rg = L.range ? 1 : 0; let cum = S.wave - 1, inAct = S.wave - 1;
   for (let i = 0; i < S.level; i++) { cum += LEVELS[i].waves; if (Math.floor(i / APL) === S.act) inAct += LEVELS[i].waves; }
@@ -2034,9 +2046,10 @@ function update(dt) {
   // lasers
   S.beams.length = 0;
   let lsrOn = U.lsr > 0 && !jm('lsr');
-  if (lsrOn && S.wx && S.wx.heat) { if (S.lsrOff > 0) { S.lsrOff -= dt; S.heat = Math.max(0, S.heat - dt / 2); lsrOn = false; if (S.lsrOff <= 0) S.heat = 0; } }
+  if (lsrOn && S.wx && S.wx.heat) { if (S.lsrOff > 0) { S.lsrOff -= dt; S.heat = Math.max(0, S.lsrOff / 2.5); lsrOn = false; if (S.lsrOff <= 0) S.heat = 0; } }
+  if (!lsrOn && U.lsr > 0 && S.wx && S.wx.heat) S.beams.push({ a: S.aim, ex: Math.sin(S.aim) * RNG(), ey: Math.cos(S.aim) * RNG(), eh: 16, hit: false, idle: 1 });   // keep a faint aim line while it cools
   if (lsrOn) {
-    const fl = F('lsr'), nb = fl ? 1 : 1 + Math.floor((U.lsr - 1) / 3), dps = (16 + U.lsr * 7) * rate * (fl ? 4.5 : 1), LR = RNG() * (S.wx && S.wx.lsrR || 1);
+    const fl = F('lsr'), nb = fl ? 1 : 1 + Math.floor((U.lsr - 1) / 3), dps = (16 + U.lsr * 7) * rate * (fl ? 4.5 : 1) * (S.wx && S.wx.heat ? 1 + 0.5 * S.heat : 1), LR = RNG() * (S.wx && S.wx.lsrR || 1);
     for (let j = 0; j < nb; j++) {
       const a = S.aim + (j - (nb - 1) / 2) * 5 * D2R, s = Math.sin(a), c = Math.cos(a);
       let ex = s * LR, ey = c * LR, eh = 16, hit = false;
@@ -2050,8 +2063,10 @@ function update(dt) {
       if (fl && Math.random() < dt * 14) { const d = rand(90, LR - 40); scorch(s * d, c * d, rand(5, 9)); fire(s * d, 2, -c * d, rand(-20, 20), rand(30, 90), rand(-20, 20), 0.4, '#ffc060', 100); }
       S.beams.push({ a, ex, ey, eh, hit });
     }
-    if (S.wx && S.wx.heat) { if (S.beams.some(b => b.hit)) S.heat += dt / 3; else S.heat = Math.max(0, S.heat - dt / 2);
-      if (S.heat >= 1) { S.lsrOff = 2; S.heat = 1; S.beams.length = 0; hint('overheat', 'LASER OVERHEATED · AIM OFF TARGET TO LET IT COOL', '#ffb070'); smoke(Math.sin(S.aim) * 30, 40, -Math.cos(S.aim) * 30, 0, 30, 0, 1.4, 0.6); } }
+    if (S.wx && S.wx.heat) { if (S.beams.some(b => b.hit)) S.heat += dt / 4; else S.heat = Math.max(0, S.heat - dt / 3);   // overcharge: heats on a target, vents off it
+      for (const b of S.beams) if (!b.hit) b.idle = 1;
+      if (S.heat > 0.55 && Math.random() < dt * 14 * S.heat) { const sa = Math.sin(S.aim), ca = Math.cos(S.aim); smoke(sa * 40 + ca * 17, 36, -(ca * 40 - sa * 17), rand(-6, 6), rand(16, 34), rand(-6, 6), 0.9, 0.55); if (S.heat > 0.8) fire(sa * 44 + ca * 17, 34, -(ca * 44 - sa * 17), rand(-40, 40), rand(20, 80), rand(-40, 40), 0.3, '#ff6a30', 120); }
+      if (S.heat >= 1) { S.lsrOff = 2.5; S.heat = 1; S.overN = (S.overN || 0) + 1; S.beams.length = 0; toast('LASER OVERHEATED', '#ff8a4a', 20, 'back in 2.5 s · aim off briefly to vent before the limit'); for (let i = 0; i < 10; i++) smoke(Math.sin(S.aim) * 36 + rand(-8, 8), 40, -Math.cos(S.aim) * 36 + rand(-8, 8), rand(-20, 20), rand(30, 70), rand(-20, 20), 1.6, 0.75); sfx('freeze'); S.shake = Math.max(S.shake, 3); } }
   }
   S.shake = Math.max(0, S.shake - 40 * dt); S.hurt = Math.max(0, S.hurt - dt);
   setHum(S.beams.some(b => b.hit) ? 0.06 : S.beams.length ? 0.02 : 0);
@@ -2119,14 +2134,14 @@ function sync(dt) {
 
   const fl2 = F('lsr'), tl = S.mk.lsr;
   flowTex.offset.y -= dt * (fl2 ? 6 : 3.5);
-  beamCoreMat.color.setHex(fl2 ? 0xffffff : 0xfff0e0); beamMidMat.color.setHex(fl2 ? 0xffa820 : tl === 3 ? 0xff60e0 : tl === 2 ? 0xff8a30 : 0xff3020); beamHaloMat.color.copy(beamMidMat.color); beamRingMat.color.copy(beamMidMat.color).lerp(WHITEC, 0.45);
+  beamCoreMat.color.setHex(fl2 ? 0xffffff : 0xfff0e0); beamMidMat.color.setHex(fl2 ? 0xffa820 : tl === 3 ? 0xff60e0 : tl === 2 ? 0xff8a30 : 0xff3020); if (S && S.wx && S.wx.heat && phase === 'play') beamMidMat.color.lerp(_hotC, Math.min(1, S.heat) * 0.85); beamHaloMat.color.copy(beamMidMat.color); beamRingMat.color.copy(beamMidMat.color).lerp(WHITEC, 0.45);
   beamPool.forEach((bp, j) => {
     const b = phase === 'play' ? S.beams[j] : null; bp.g.visible = bp.src.visible = !!b; bp.tip.visible = !!b && b.hit && !fl2; if (!b) return;
     const lsc = 1.1 + 0.12 * (tl - 1), od = fl2 ? 6 : 4 + 26.5 * lsc, lx = fl2 ? 0 : S.up.rail > 0 ? 19.5 : 17, oy = fl2 ? 43 : 34, sa = Math.sin(S.aim), ca = Math.cos(S.aim), ox = sa * od + ca * lx, oz = -ca * od + sa * lx;
-    const kk = (fl2 ? 3.6 : 1 + 0.6 * (tl - 1)) * (0.9 + 0.14 * Math.sin(S.t * 46 + j * 2));
+    const kk = (fl2 ? 3.6 : 1 + 0.6 * (tl - 1)) * (0.9 + 0.14 * Math.sin(S.t * 46 + j * 2)) * (b.idle ? 0.18 : S.wx && S.wx.heat ? 1 + 0.45 * S.heat : 1);
     bp.g.position.set(ox, oy, oz); bp.g.lookAt(b.ex, b.eh, -b.ey);
     const len = Math.hypot(b.ex - ox, b.eh - oy, -b.ey - oz);
-    bp.rings.forEach((r, q) => { const f = (S.t * (fl2 ? 2.4 : 1.7) + q / 3) % 1; r.position.z = f * len; const rs = kk * (fl2 ? 4.2 : 3.4) * (1 + 0.5 * Math.sin(f * Math.PI)); r.scale.set(rs, rs, rs); r.visible = len > 60; });
+    bp.rings.forEach((r, q) => { const f = (S.t * (fl2 ? 2.4 : 1.7) + q / 3) % 1; r.position.z = f * len; const rs = kk * (fl2 ? 4.2 : 3.4) * (1 + 0.5 * Math.sin(f * Math.PI)); r.scale.set(rs, rs, rs); r.visible = len > 60 && !b.idle; });
     bp.c.scale.set(0.8 * kk, 0.8 * kk, len); bp.m.scale.set(2.3 * kk, 2.3 * kk, len); bp.h.scale.set(5.5 * kk, 5.5 * kk, len);
     const sc = kk * (fl2 ? 12 : 9) * rand(0.9, 1.15);
     bp.src.position.set(ox, oy, oz); bp.src.scale.set(sc, sc, 1); bp.src.material.color.copy(beamMidMat.color);
@@ -2156,9 +2171,12 @@ function sync(dt) {
 // ---------- HUD ----------
 let hudKey = '';
 function wxHud() {
+  if (phase !== 'play' && phase !== 'paused' && wxIntro.className !== 'hide') wxIntro.className = 'hide';
   const e = $('wxb'), X = phase === 'play' || phase === 'paused' ? S && S.wx : null; if (!X) { if (e.style.display !== 'none') e.style.display = 'none'; return; }
   e.style.display = 'block';
-  const h = S.jam ? `⚡ ${UP[S.jam.k].label} JAMMED · ${Math.ceil(S.jam.t)}s` : `${X.icon} ${X.name}` + (X.heat && S.up.lsr > 0 ? `<i><b style="width:${Math.round(100 * S.heat)}%;background:${S.lsrOff > 0 ? '#ff4a3a' : '#ff8a3a'}"></b></i>` : '');
+  const h = S.jam ? `⚡ ${UP[S.jam.k].label} JAMMED · ${Math.ceil(S.jam.t)}s`
+    : X.heat && S.up.lsr > 0 ? (S.lsrOff > 0 ? `☀ LASER OVERHEATED · COOLING` : `☀ LASER +${Math.round(50 * S.heat)}%<i><b style="width:${Math.round(100 * S.heat)}%;background:${S.heat > 0.7 ? '#ff4a3a' : '#ff9a3a'}"></b></i>`)
+    : `${X.icon} ${X.name} · ${X.tag}`;
   if (e._h !== h) { e._h = h; e.innerHTML = h; e.className = 'ui' + (S.jam ? ' jam' : ''); }
 }
 function hud(dt) {
@@ -2334,14 +2352,14 @@ function screenDaily() {
   screen('', [], () => {
     const tb = mk('div', 'topbar'); bt('‹ HOME', screenHome, 'btn', tb); mk('h2', '', 'DAILY OP', tb); mk('div', 'schip', `★ ${starsLeft()}`, tb);
     mk('div', 'lvh', `<b>${O.name}</b><span>${d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} · ${ACTS[O.sc].name}. ${O.intro}</span>`);
-    mk('div', 'card wxc', `<h4><span>WEATHER · ${X.icon} ${X.name}</span></h4><p>${X.desc}</p><div class="gb">${X.good.map(k => `<em>▲ ${UP[k].label}</em>`).join('')}${X.bad.map(k => `<em class="b">▼ ${UP[k].label}</em>`).join('')}</div>`);
+    mk('div', 'card wxc', `<h4><span>WEATHER · ${X.icon} ${X.name}</span></h4><p>${X.desc}</p><div class="gb">${X.good.map(k => `<em>▲ ${UP[k].label}</em>`).join('')}${X.bad.map(k => `<em class="b">▼ ${UP[k].label}</em>`).join('')}${(X.mixed || []).map(k => `<em class="m">◆ ${UP[k].label} OVERCHARGES</em>`).join('')}</div>`);
     const ic = mk('div', 'card c-intel'); mk('h4', '', '<span>ENEMY INTEL</span>', ic); const ch = mk('div', 'chips2', '', ic);
     Object.keys(byC).forEach(c => mk('div', 'ec', `<b>${c.toUpperCase()}</b>${byC[c].join(', ')}`, ch).style.setProperty('--c', CCOL[c] || '#fff'));
     if (O.boss) mk('div', 'ec', '<b>BOSS</b>arrives on the last wave', ch).style.setProperty('--c', CCOL.Boss);
     if (O.cloak) mk('div', 'ec', '<b>FOG</b>light units are cloaked', ch).style.setProperty('--c', '#9db0c2');
     if (O.elite) mk('div', 'ec', '<b>ELITE</b>gold units have triple health', ch).style.setProperty('--c', '#ffd24a');
     const wc = mk('div', 'card c-weap'); mk('h4', '', '<span>LOADOUT</span><i>PICK 2 · ON LOAN TODAY</i>', wc); const g = mk('div', 'wgrid', '', wc);
-    const tag = k => X.good.includes(k) ? '<div class="wt g">▲ GOOD TODAY</div>' : X.bad.includes(k) ? '<div class="wt b">▼ WEAK TODAY</div>' : '';
+    const tag = k => X.good.includes(k) ? '<div class="wt g">▲ GOOD TODAY</div>' : X.bad.includes(k) ? '<div class="wt b">▼ WEAK TODAY</div>' : (X.mixed || []).includes(k) ? '<div class="wt m">◆ RISKY TODAY</div>' : '';
     mk('div', 'wcard on fixed', `<div class="n"><span>${UP.gun.label}</span></div><div class="t">Tier 2 · always on</div>${tag('gun')}`, g);
     O.loan.forEach(k => { const c = bt(`<div class="n"><span>${UP[k].label}</span></div><div class="t">Tier 2 · Level 3</div>${tag(k)}`, () => {
       if (dPick.includes(k)) return; dPick = [dPick[1], k]; screenDaily(); }, 'wcard pick' + (dPick.includes(k) ? ' on' : ' off'), g); });
@@ -2500,7 +2518,7 @@ requestAnimationFrame(frame);
 window.__go = (i, w, load, rpd, atk, rng) => { Object.assign(SAVE.w, w || {}); SAVE.rpd = rpd || SAVE.rpd; SAVE.atk = atk || SAVE.atk || 0; SAVE.rng = rng || SAVE.rng || 0; for (let q = 0; q < i; q++) SAVE.done[q] = SAVE.done[q] || 3; startLevel(i, load || unlockedW().slice(-MAXW)); };
 window.__arm = i => screenArmory(i);
 window.__boss = type => { const u = unit(type, 0, 520); S.boss = u; S.queue = []; S.mode = 'wave'; S.lastT = 1e9; return true; };
-window.__G = G; window.__T = T; window.__head = head; window.__cam = cam; window.__camera = camera; window.__S = () => S; window.__unitMat = unitMat; window.__DEF = DEF;
+window.__G = G; window.__T = T; window.__head = head; window.__cam = cam; window.__camera = camera; window.__S = () => S; window.__sun = sunDisc; window.__spawn = (t, a, r) => unit(t, a, r); window.__unitMat = unitMat; window.__DEF = DEF;
 window.__dlog = () => { const o = Object.assign({}, DLOG); for (const k in DLOG) delete DLOG[k]; return o; };
 window.__dbg = () => ({ t: +S.t.toFixed(2), phase, level: S.level + 1, wave: S.wave + '/' + S.L.waves, hp: Math.round(S.hp), mode: S.mode, units: S.units.length, up: Object.fromEntries(UPK.filter(k => S.up[k]).map(k => [k, S.up[k]])), save: JSON.stringify(SAVE), ov: $('ov-title').textContent });
 window.__surv = () => startSurvival(); window.__daily = (n, w, ld) => { const L = opLevel(n == null ? dayNum() : n); if (w) { L.wx = w; L.pool = opOf(L.dnum).pool.concat(WX[w].more || []); } L.loan = (ld || L.loan).slice(0, 2); newGame(DLI, L.loan, L); phase = 'play'; $('overlay').classList.add('hide'); cgPlay(true); }; window.__dayNum = dayNum; window.__OPS = OPS; window.__WX = WX; window.__screenDaily = () => screenDaily();
