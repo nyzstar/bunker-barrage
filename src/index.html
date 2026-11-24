@@ -78,6 +78,10 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 .btn.play:active{transform:translateY(4px);box-shadow:0 2px 0 #1f3d1c}
 .btn.play small{font-size:12px;letter-spacing:.08em;opacity:.92;margin-top:3px}
 .btn.sec.surv{border-color:#f0a040;color:#ffe9a8}
+#wxb{position:fixed;right:auto!important;width:auto!important;top:calc(env(safe-area-inset-top) + 40px);left:50%;transform:translateX(-50%);z-index:6;font:800 11px/1 system-ui,sans-serif;letter-spacing:.1em;color:#e8f2ff;background:rgba(10,14,22,.55);padding:5px 10px;border-radius:12px;white-space:nowrap;display:none;pointer-events:none}
+#wxb i{display:inline-block;width:46px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-left:7px;vertical-align:1px;overflow:hidden}#wxb i b{display:block;height:100%;background:#ff8a3a}#wxb.jam{color:#9ad0ff}
+.wxc{border-left:4px solid #7ad0ff}.wxc h4 span{color:#9ad8ff}.wxc .gb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wxc .gb em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:8px;background:rgba(120,220,140,.16);color:#b6f09c}.wxc .gb em.b{background:rgba(255,110,90,.16);color:#ffa898}
+.wcard.pick{cursor:pointer}.wcard.pick.off{opacity:.45;filter:saturate(.3)}.wcard .wt{font-size:10px;font-weight:800;letter-spacing:.06em;margin-top:3px}.wcard .wt.g{color:#b6f09c}.wcard .wt.b{color:#ffa898}
 .btn.sec.dly{border-color:#7ad0ff;color:#d8f0ff}.btn.sec.dly.fresh{box-shadow:0 0 0 1px #7ad0ff,0 0 18px rgba(122,208,255,.35)}.newsc.dly b{color:#9ad8ff}
 .btn.sec small{font-size:10.5px;letter-spacing:.08em;opacity:.85;margin-top:2px}
 .btn.sec.off{opacity:.5}
@@ -213,7 +217,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 <div id="boss" class="ui"><span id="bossname">BOSS</span><div><i id="bossbar"></i></div></div>
 <button id="mute">SOUND ON</button>
 <button id="pause" aria-label="Pause">II</button>
-<div id="chips" class="ui"></div>
+<div id="chips" class="ui"></div><div id="wxb" class="ui"></div>
 <div id="toasts" class="ui"></div>
 <div id="hurt" class="ui"></div>
 <div id="flash" class="ui"></div>
@@ -258,7 +262,7 @@ const FIN = {
   emp: ['OVERLOAD', 'the pulse now burns everything it stuns'],
   rail: ['DEVASTATOR', 'a shot wide enough to gut a whole column']
 };
-const PASS = ['rpd', 'atk', 'rng'], RNG = () => 620 * (1 + 0.08 * S.up.rng);
+const PASS = ['rpd', 'atk', 'rng'], RNG = () => Math.min(620 * (1 + 0.08 * S.up.rng), S.wx && S.wx.vis || 1e9);
 // how well each weapon works on each enemy class (anything not listed is 1x)
 const WM = {
   gun: { Air: 0.5, Armour: 0.3, Siege: 0.25 },
@@ -290,7 +294,7 @@ function resize() {
   const pitch = Math.atan(cam.height / (cam.back + cam.ahead));
   const hz = clamp((1 - Math.tan(pitch) / Math.tan(camera.fov * D2R / 2)) / 2, 0.02, 0.9);
   const g = skyCv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
-  const A = ACTS[curAct]; gr.addColorStop(0, A.top); gr.addColorStop(hz * 0.6, A.mid); gr.addColorStop(hz, A.haze); gr.addColorStop(1, A.haze);
+  const A = Object.assign({}, ACTS[curAct], curWx ? WX[curWx].sky : {}); gr.addColorStop(0, A.top); gr.addColorStop(hz * 0.6, A.mid); gr.addColorStop(hz, A.haze); gr.addColorStop(1, A.haze);
   g.fillStyle = gr; g.fillRect(0, 0, 4, 256); skyTex.needsUpdate = true;
 }
 
@@ -1276,22 +1280,34 @@ const LEVELS = [
 ];
 // ---- daily op: one mission per calendar day, same for everyone, loaned Tier 2 loadout; clearing it pays stars into the campaign
 const OPS = [
-  { name: 'ARMOUR RUSH', pool: ['tank', 'apc', 'ram', 'jeep', 'tank'], loan: ['lsr', 'rail'], boss: 'mammoth', sc: 0, intro: 'A tank column with breachers up front. Cannon fire barely scratches them.' },
-  { name: 'SKY STORM', pool: ['heli', 'bomber', 'drone', 'drone', 'jeep'], loan: ['flk', 'msl'], boss: 'gunship', sc: 2, intro: 'Helicopters, bombers and drone swarms from every side. Watch the flanks.' },
-  { name: 'FIRE CONVOY', pool: ['truck', 'truck', 'jeep', 'bike', 'drone'], loan: ['msl', 'lsr'], sc: 0, intro: 'Fuel trucks packed between gun trucks. Chain the explosions.' },
-  { name: 'BIG GUNS', pool: ['arty', 'mlrs', 'tank', 'jeep', 'drone'], loan: ['air', 'lsr'], sc: 2, intro: 'Artillery digs in on the ridge. Call airstrikes before the shells land.' },
-  { name: 'DOME LINE', pool: ['jammer', 'repair', 'tank', 'apc', 'jeep'], loan: ['emp', 'lsr'], sc: 1, intro: 'Shield trucks cover the armour. Drop the domes, then burn through.' },
-  { name: 'NIGHT GHOSTS', pool: ['jeep', 'bike', 'drone', 'drone', 'truck', 'heli'], loan: ['emp', 'flk'], cloak: 0.55, sc: 1, intro: 'Cloaked raiders in the dark. Pulse the EMP to reveal them.' },
-  { name: 'CARRIER STRIKE', pool: ['carrier', 'drone', 'heli', 'jeep', 'bomber'], loan: ['rail', 'flk'], boss: 'gunship', sc: 1, intro: 'Drone carriers stand off and launch wave after wave. Reach them with the railgun.' },
-  { name: 'IRON TIDE', pool: ['ram', 'tank', 'repair', 'jeep', 'apc'], loan: ['lsr', 'rail'], elite: 0.4, sc: 2, intro: 'Elite breachers with triple health, patched up by repair trucks.' }
+  { name: 'ARMOUR RUSH', pool: ['tank', 'apc', 'ram', 'jeep', 'tank'], loan: ['lsr', 'rail', 'msl'], boss: 'mammoth', sc: 0, intro: 'A tank column with breachers up front. Cannon fire barely scratches them.' },
+  { name: 'SKY STORM', pool: ['heli', 'bomber', 'drone', 'drone', 'jeep'], loan: ['flk', 'msl', 'lsr'], boss: 'gunship', sc: 2, intro: 'Helicopters, bombers and drone swarms from every side. Watch the flanks.' },
+  { name: 'FIRE CONVOY', pool: ['truck', 'truck', 'jeep', 'bike', 'drone'], loan: ['msl', 'lsr', 'flk'], sc: 0, intro: 'Fuel trucks packed between gun trucks. Chain the explosions.' },
+  { name: 'BIG GUNS', hpK: 0.9, pool: ['arty', 'mlrs', 'tank', 'jeep', 'drone'], loan: ['air', 'rail', 'lsr'], sc: 2, intro: 'Artillery digs in on the ridge. Airstrikes and the railgun reach it; the laser stops the tanks.' },
+  { name: 'DOME LINE', hpK: 0.8, nowx: ['snow', 'sand'], pool: ['jammer', 'repair', 'tank', 'apc', 'jeep'], loan: ['emp', 'lsr', 'msl'], sc: 1, intro: 'Shield trucks cover the armour. Drop the domes, then burn through.' },
+  { name: 'NIGHT GHOSTS', pool: ['jeep', 'bike', 'drone', 'drone', 'truck', 'heli'], loan: ['emp', 'flk', 'lsr'], cloak: 0.55, sc: 1, intro: 'Cloaked raiders in the dark. Pulse the EMP to reveal them.' },
+  { name: 'CARRIER STRIKE', pool: ['carrier', 'drone', 'heli', 'jeep', 'bomber'], loan: ['rail', 'flk', 'msl'], boss: 'gunship', sc: 1, intro: 'Drone carriers stand off and launch wave after wave. Reach them with the railgun.' },
+  { name: 'IRON TIDE', hpK: 0.85, pool: ['ram', 'tank', 'repair', 'jeep', 'apc'], loan: ['lsr', 'rail', 'emp'], elite: 0.4, sc: 2, intro: 'Elite breachers with triple health, patched up by repair trucks.' }
 ];
+// weather: every daily op runs under one; it changes what you see and which weapons pay off
+const WX = {
+  snow: { name: 'BLIZZARD', icon: '❄', short: 'whiteout, slow ground units', hpK: 0.85, desc: 'Whiteout: you can only see and shoot 520 m out, so long-range enemies move in closer. Ground units wade through snow at 65% speed.', good: ['gun', 'flk', 'lsr'], bad: ['rail', 'air'], vis: 520, gspd: 0.6, fog: [40, 640], sky: { top: '#8796a8', mid: '#c9d3de', haze: '#e6ecf2' }, light: 0.95, gnd: [1.35, 1.42, 1.55], ridge: [1.3, 1.36, 1.45], fx: 'snow' },
+  sand: { name: 'SANDSTORM', icon: '🌪', short: 'laser scatters, missiles drift', hpK: 0.9, desc: 'Dust scatters the laser to 60% range and throws missiles off course. Gusts toss aircraft around.', good: ['gun', 'flk', 'rail'], bad: ['lsr', 'msl'], lsrR: 0.6, mslW: 1, airG: 1, fog: [60, 900], sky: { top: '#7a5a34', mid: '#b98e58', haze: '#d2aa72' }, light: 0.85, gnd: [1.05, 0.92, 0.72], ridge: [1.15, 0.88, 0.6], fx: 'sand' },
+  storm: { name: 'THUNDERSTORM', icon: '⚡', short: 'lightning hits enemies, can jam you', desc: 'Lightning strikes an enemy every few seconds and your EMP recharges twice as fast. Some strikes hit your bunker and jam one weapon for 3 s.', good: ['emp', 'rail'], bad: [], bolt: 1, empK: 0.5, fog: [160, 1250], sky: { top: '#141a24', mid: '#323d4c', haze: '#4f5b6a' }, light: 0.55, gnd: [0.62, 0.66, 0.72], ridge: [0.3, 0.34, 0.42], fx: 'rain' },
+  heat: { name: 'HEATWAVE', icon: '☀', short: 'laser overheats, trucks burn big', hpK: 0.95, desc: 'The laser overheats after 3 s on target and needs 2 s to cool; aim off to vent it. Fuel trucks blow up twice as big, and more of them come.', good: ['msl', 'flk'], bad: ['lsr'], heat: 1, bombK: 2, more: ['truck', 'truck'], fog: [260, 1500], sky: { top: '#3d78b8', mid: '#e6c491', haze: '#f2d09a' }, light: 1.1, gnd: [1.12, 1.0, 0.86], ridge: [0.95, 0.8, 0.62], fx: 'heat' }
+};
+const WXK = ['snow', 'sand', 'storm', 'heat'];
+const wxOf = n => { let i = ((n + Math.floor(n / 8)) % 4 + 4) % 4; const no = opOf(n).nowx || []; while (no.includes(WXK[i])) i = (i + 1) % 4; return WXK[i]; };   // shifts against the op cycle, so an op comes back in different weather; some ops skip weather that breaks them
+let curWx = null;
 const DLI = 5, DAYMS = 864e5;   // daily ops scale like level 6
 const dayNum = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / DAYMS);   // local calendar day
 const opOf = n => OPS[((n * 3) % OPS.length + OPS.length) % OPS.length];
-const opLevel = n => { const o = opOf(n); return Object.assign({ waves: 5, daily: 1, dnum: n }, o, { loanW: o.loan }); };
-const dayInfo = () => { const n = dayNum(), d = SAVE.dy || {}; return { n, op: opOf(n), next: opOf(n + 1), done: d.day === n ? d.st || 0 : 0, streak: d.last === n || d.last === n - 1 ? d.streak || 0 : 0 }; };
+const opLevel = n => { const o = opOf(n), w = wxOf(n); return Object.assign({ waves: 5, daily: 1, dnum: n }, o, { wx: w, pool: o.pool.concat(WX[w].more || []) }); };
+const dayInfo = () => { const n = dayNow(), d = SAVE.dy || {}; return { n, op: opOf(n), wx: wxOf(n), next: opOf(n + 1), nwx: wxOf(n + 1), done: d.day === n ? d.st || 0 : 0, streak: d.last === n || d.last === n - 1 ? d.streak || 0 : 0 }; };
 const untilTomorrow = () => { const t = new Date(), m = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1) - t, h = Math.floor(m / 36e5); return h ? `${h}h ${Math.floor(m / 6e4) % 60}m` : `${Math.max(1, Math.floor(m / 6e4))}m`; };
 const dailyOpen = () => SAVE.done.length >= 1 || TEST;
+let dOff = 0, dPick = null, dPickN = null;   // dOff: test mode only, browse other days' ops; dPick: the 2 weapons chosen for today
+const dayNow = () => dayNum() + (TEST ? dOff : 0);
 const DEV = /dev/.test(location.hash);
 const freshSave = () => ({ w: { gun: { m: 1, l: 1 } }, rpd: 0, atk: 0, rng: 0, done: [], spent: 0, load: [] });
 // saved progress lives in the host portal's data module when its SDK is present, and in the browser's own storage otherwise
@@ -1324,7 +1340,7 @@ const unlockedW = () => WEAP.filter(k => SAVE.w[k]);
 const starsLeft = () => SAVE.done.reduce((a, b) => a + (b || 0), 0) + (SAVE.bonus || 0) - SAVE.spent;
 const capOf = k => PASS.includes(k) ? RPDMAX : MAXL;
 function applyAct(a) {
-  curAct = a; const A = ACTS[a];
+  curAct = a; const A = ACTS[a], hadWx = curWx; curWx = null; scene.fog.near = 380; scene.fog.far = 1700; if (hadWx) wxFxSet(null);
   scene.fog.color.set(A.haze); W.hemi.color.set(A.hemi[0]); W.hemi.groundColor.set(A.hemi[1]); W.hemi.intensity = A.hemi[2];
   sun.color.set(A.sun[0]); sun.intensity = A.sun[1];
   W.ground.color.setRGB(A.ground[0], A.ground[1], A.ground[2]); W.road.color.set(A.road); W.ridge.color.setRGB(A.ridge[0], A.ridge[1], A.ridge[2]);
@@ -1334,6 +1350,60 @@ function applyAct(a) {
 // ---------- state ----------
 let S = null, phase = 'menu', overT = 0, best = 0;
 try { best = +localStorage.getItem('arcdef_mil_best') || 0; } catch (e) {}
+const WXN = 900, wxPos = new Float32Array(WXN * 3), wxVel = new Float32Array(WXN * 3);
+const wxGeo = new THREE.BufferGeometry(); wxGeo.setAttribute('position', new THREE.BufferAttribute(wxPos, 3));
+const wxDot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.5, 'rgba(255,255,255,.6)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+const wxMat = new THREE.PointsMaterial({ size: 5, map: wxDot, transparent: true, depthWrite: false, fog: false, color: 0xffffff });
+const wxPts = new THREE.Points(wxGeo, wxMat); wxPts.frustumCulled = false; wxPts.visible = false; scene.add(wxPts);
+const RNN = 700, rnPos = new Float32Array(RNN * 6), rnGeo = new THREE.BufferGeometry(); rnGeo.setAttribute('position', new THREE.BufferAttribute(rnPos, 3));
+const rnLines = new THREE.LineSegments(rnGeo, new THREE.LineBasicMaterial({ color: 0xa8bcd4, transparent: true, opacity: 0.45, fog: false })); rnLines.frustumCulled = false; rnLines.visible = false; scene.add(rnLines);
+const boltCore = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xf4faff, fog: false })), boltGlow = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x8fc4ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+const boltLine = new THREE.Group(); boltLine.add(boltGlow, boltCore); boltLine.visible = false; scene.add(boltLine);
+let wxMode = null, boltFx = 0;
+const WB = { x: 700, y0: 0, y1: 420, z0: -1150, z1: 240 };
+function wxSeed(i, any) {
+  const o = i * 3; wxPos[o] = rand(-WB.x, WB.x); wxPos[o + 1] = any ? rand(WB.y0, WB.y1) : WB.y1; wxPos[o + 2] = rand(WB.z0, WB.z1);
+  if (wxMode === 'snow') { wxVel[o] = rand(-18, 18); wxVel[o + 1] = -rand(40, 75); wxVel[o + 2] = rand(-10, 10); }
+  else if (wxMode === 'sand') { wxPos[o] = any ? wxPos[o] : -WB.x; wxPos[o + 1] = rand(0, 260); wxVel[o] = rand(360, 560); wxVel[o + 1] = rand(-15, 15); wxVel[o + 2] = rand(-30, 30); }
+  else { wxPos[o + 1] = any ? wxPos[o + 1] : 0; wxVel[o] = rand(-6, 6); wxVel[o + 1] = rand(10, 28); wxVel[o + 2] = rand(-6, 6); }
+}
+function wxFxSet(mode) {
+  wxMode = mode; wxPts.visible = mode === 'snow' || mode === 'sand' || mode === 'heat'; rnLines.visible = mode === 'rain';
+  if (wxPts.visible) { for (let i = 0; i < WXN; i++) wxSeed(i, 1); wxGeo.setDrawRange(0, mode === 'heat' ? 160 : mode === 'sand' ? 700 : WXN);
+    wxMat.color.set(mode === 'snow' ? 0xffffff : mode === 'sand' ? 0xd8b27a : 0xfff0c8); wxMat.size = mode === 'snow' ? 9 : mode === 'sand' ? 6 : 3.5; wxMat.opacity = mode === 'heat' ? 0.5 : 0.85; }
+  if (rnLines.visible) for (let i = 0; i < RNN; i++) { const o = i * 6; rnPos[o] = rand(-WB.x, WB.x); rnPos[o + 1] = rand(0, WB.y1); rnPos[o + 2] = rand(WB.z0, WB.z1); }
+}
+function wxFx(dt) {
+  if (wxPts.visible) {
+    const n = wxGeo.drawRange.count;
+    for (let i = 0; i < n; i++) { const o = i * 3; wxPos[o] += wxVel[o] * dt; wxPos[o + 1] += wxVel[o + 1] * dt; wxPos[o + 2] += wxVel[o + 2] * dt;
+      if (wxMode === 'snow') wxPos[o] += Math.sin(lastT * 0.001 + i) * 8 * dt;
+      if (wxPos[o + 1] < 0 || wxPos[o + 1] > WB.y1 || wxPos[o] > WB.x || wxPos[o] < -WB.x - 5) wxSeed(i, 0); }
+    wxGeo.attributes.position.needsUpdate = true;
+  }
+  if (rnLines.visible) {
+    for (let i = 0; i < RNN; i++) { const o = i * 6; rnPos[o + 1] -= 900 * dt; rnPos[o] -= 140 * dt;
+      if (rnPos[o + 1] < 0) { rnPos[o] = rand(-WB.x, WB.x + 100); rnPos[o + 1] = WB.y1; rnPos[o + 2] = rand(WB.z0, WB.z1); }
+      rnPos[o + 3] = rnPos[o] + 5; rnPos[o + 4] = rnPos[o + 1] + 34; rnPos[o + 5] = rnPos[o + 2]; }
+    rnGeo.attributes.position.needsUpdate = true;
+  }
+  boltFx = Math.max(0, boltFx - dt); boltLine.visible = boltFx > 0 && (boltFx > 0.12 || boltFx % 0.06 > 0.025);   // flickers out
+}
+function boltTo(x, h, z) {
+  let px = x + rand(-60, 60), py = 460, pz = z + rand(-30, 30);
+  const path = new THREE.CurvePath(); let prev = new THREE.Vector3(px, py, pz);
+  for (let i = 1; i < 12; i++) { const f = i / 11, v = new THREE.Vector3(px + (x - px) * f + (i < 11 ? rand(-24, 24) : 0), py + (h - py) * f, pz + (z - pz) * f + (i < 11 ? rand(-14, 14) : 0)); path.add(new THREE.LineCurve3(prev, v)); prev = v; }
+  boltCore.geometry.dispose(); boltGlow.geometry.dispose(); boltCore.geometry = new THREE.TubeGeometry(path, 44, 2.2, 4, false); boltGlow.geometry = new THREE.TubeGeometry(path, 44, 8, 5, false); boltFx = window.__boltHold || 0.24; S.flash = Math.max(S.flash, 0.35);
+  flash(x, -z, h, 90, 0xdfefff); for (let i = 0; i < 10; i++) fire(x, h + 4, z, rand(-90, 90), rand(20, 160), rand(-90, 90), 0.35, '#cfe6ff', 200);
+}
+function setWx(k, act) {
+  applyAct(act != null ? act : curAct); if (!k) return;
+  const X = WX[k], A = ACTS[0]; curWx = k;      // weather sets its own daylight, whatever the map's usual time of day
+  scene.fog.near = X.fog[0]; scene.fog.far = X.fog[1]; scene.fog.color.set(X.sky.haze);
+  W.hemi.color.set(A.hemi[0]); W.hemi.groundColor.set(A.hemi[1]); W.hemi.intensity = A.hemi[2] * X.light; sun.color.set(A.sun[0]); sun.intensity = A.sun[1] * X.light;
+  W.ground.color.setRGB(X.gnd[0] / 1.2, X.gnd[1] / 1.2, X.gnd[2] / 1.2); W.ridge.color.setRGB(X.ridge[0], X.ridge[1], X.ridge[2]);
+  wxFxSet(X.fx); resize();
+}
 function newGame(li, load, LS) {
   li = li || 0; load = load || []; const L = LS || LEVELS[li]; if (L.range) load = L.range;
   if (S) { S.missiles.forEach(m => mslPool.put(m.mesh)); S.shells.forEach(o => shellPool.put(o.mesh)); S.strikes.forEach(o => jetPool.put(o.mesh)); }
@@ -1346,7 +1416,8 @@ function newGame(li, load, LS) {
   for (const k of PASS) S.up[k] = L.surv ? 0 : L.range ? 3 : L.daily ? 2 : SAVE[k] || 0;
   if (L.surv) { S.surv = 1; S.act = 0; S.kills = 0; for (const k in DLOG) delete DLOG[k]; }
   for (const k of UPK) S.pm[k] = Math.pow(2.5, S.mk[k] - 1);     // each mark is 2.5x the last
-  applyAct(L.daily ? L.sc : S.act);
+  if (L.daily) setWx(L.wx, L.sc); else applyAct(S.act);
+  S.wx = L.daily ? WX[L.wx] : null; S.boltT = 4; S.jam = null; S.heat = 0; S.lsrOff = 0; S.bolts = 0;
   shocks.forEach(s => s.m.visible = false); crateLabels.forEach(s => s.visible = false);
 }
 function unit(type, a, r) {
@@ -1355,6 +1426,7 @@ function unit(type, a, r) {
   if (!d.crate && !d.boss && !d.part && phase === 'play') {
     const L = S.L, pe = L.elite != null ? L.elite : S.act === 2 ? 0.15 : 0, pv = S.act >= 1 ? 0.28 : 0, q = Math.random();
     u.rank = q < pe ? 2 : q < pe + pv ? 1 : 0; if (u.rank) u.hp *= u.rank === 2 ? 3 : 1.8;
+    if (S.wx && S.wx.vis && u.def.stop && u.def.stop > S.wx.vis - 40) u.stopR = S.wx.vis - 40 - rand(0, 30);
     if (L.cloak && (type === 'jeep' || type === 'drone' || type === 'bike') && Math.random() < L.cloak) u.cloak = true;
   }
   u.max = u.hp; u.x = Math.sin(a) * r; u.y = Math.cos(a) * r; u.yaw = Math.atan2(-u.x, u.y);
@@ -1461,10 +1533,11 @@ function startSurvival() {
 function crateHold() { if (S.mode !== 'drop' || S.holdA == null) return false; if (drag || keys.left || keys.right || (mouseNx != null ? S.mMove : Math.abs(S.aim - S.holdA) > 0.05)) { S.holdA = null; return false; } return true; }
 function crateC() { let best = 0, bd = -1; for (let c = -0.35; c <= 0.351; c += 0.05) { const d = Math.min(...[-0.5, 0, 0.5].map(o => Math.abs(c + o - S.aim))); if (d > bd + 1e-6) { bd = d; best = c; } } return best; }
 function startWave() {
+  if (S.wx && !S.wave) { const X = S.wx, S0 = S; setTimeout(() => { if (S === S0) banner(`${X.icon} ${X.name} · ${X.short.toUpperCase()}`, '#cfe6ff'); }, 900); }
   if (S.surv) return svStartWave();
   S.wave++; const L = S.L, last = S.wave === L.waves, rg = L.range ? 1 : 0; let cum = S.wave - 1, inAct = S.wave - 1;
   for (let i = 0; i < S.level; i++) { cum += LEVELS[i].waves; if (Math.floor(i / APL) === S.act) inAct += LEVELS[i].waves; }
-  S.hpM = (rg ? 14 : ACTM[S.act]) * (1 + 0.07 * inAct); S.spdM = 1 + Math.min(0.4, cum * 0.006); S.dmgM = 1.5 * (1 + S.act * 0.5 + 0.02 * inAct);
+  S.hpM = (rg ? 14 : ACTM[S.act]) * (1 + 0.07 * inAct) * (L.daily ? (L.hpK || 1) * (S.wx.hpK || 1) : 1); S.spdM = 1 + Math.min(0.4, cum * 0.006); S.dmgM = 1.5 * (1 + S.act * 0.5 + 0.02 * inAct);
   if (S.level === 0) { S.hpM *= 0.6; S.dmgM *= 0.3; }   // the first level forgives a player who is still reading the screen
   S.queue = genWave((Math.min(22, 1.5 + 0.6 * cum) + rg * 5) * (S.level === 0 ? 1.4 : 1), L, last); S.wt = 0; S.mode = 'wave';
   banner(last ? (L.boss ? 'FINAL WAVE — BOSS' : 'FINAL WAVE') : `WAVE ${S.wave} OF ${L.waves}`, last ? '#ff9a8a' : '#fff');
@@ -1543,7 +1616,8 @@ function kill(u) {
   S.score += d.score * (1 + (u.rank || 0));
   if (d.air) { u.vh = 25; u.spin = rand(-7, 7); explosion(u.x, u.y, u.h, d.rad * 0.7); }
   else { explosion(u.x, u.y, 6, d.rad * (d.bomb ? 2.2 : 1)); u.wreckT = d.boss ? 7 : 3.5; }
-  if (d.bomb) for (const o of S.units) { if (o === u || o.dead || o.def.crate) continue; const dx = o.x - u.x, dy = o.y - u.y; if (dx * dx + dy * dy < d.bomb * d.bomb) damage(o, 16 + S.hpM * 9, 'bomb'); }
+  if (d.bomb) { const bR = d.bomb * (S.wx && S.wx.bombK ? 1.45 : 1), bK = S.wx && S.wx.bombK || 1; if (bK > 1) { shock(u.x, u.y, 0xffa040, bR * 1.3, 0.5); explosion(u.x, u.y, 14, d.rad * 2.6); }
+  for (const o of S.units) { if (o === u || o.dead || o.def.crate) continue; const dx = o.x - u.x, dy = o.y - u.y; if (dx * dx + dy * dy < bR * bR) damage(o, (16 + S.hpM * 9) * bK, 'bomb'); } }
   if (d.part && u.par && !u.par.dead) {       // losing a part hurts the boss too
     u.par.hp = Math.max(1, u.par.hp - u.par.max * 0.1); u.par.fl = 0.15; toast(d.name + ' DESTROYED', '#ffe9a8', 20); S.shake = Math.max(S.shake, 9); S.slow = 0.3;
   }
@@ -1663,7 +1737,8 @@ function updateUnit(u, dt) {
   const stopped = d.stop && u.r <= (u.stopR || d.stop);
   let sm = 1;
   if (d.bomb && u.hp < u.max * 0.5) { sm = 2.3; if (Math.random() < dt * 20) fire(u.x, 10, -u.y, rand(-8, 8), rand(20, 50), rand(-8, 8), 0.4, '#ff7a18', -20); }   // a burning fuel truck makes a suicide run
-  if (!stopped && !u.hold) u.r -= d.spd * S.spdM * k * sm * (u.spdK || 1) * dt;
+  if (!stopped && !u.hold) u.r -= d.spd * S.spdM * k * sm * (u.spdK || 1) * (S.wx && S.wx.gspd && !d.air ? S.wx.gspd : 1) * dt;
+  if (S.wx && S.wx.airG && d.air && !d.boss) u.a0 = clamp(u.a0 + Math.sin(S.t * 0.9 + u.seed * 5) * 0.32 * dt, -SPAN, SPAN);
   if (d.zig) u.a = u.a0 + Math.sin(u.t * (d.zf || (d.air ? 2.3 : 1.5)) + u.seed) * d.zig / Math.max(u.r, 140);
   if (u.flank != null) u.a0 += (u.flank - u.a0) * Math.min(1, dt * 0.35);            // flanking packs sweep in from the edge
   if (d.strafe && stopped) {             // helicopters hold a spot, then slide to another; a hit makes them jink at once
@@ -1749,6 +1824,18 @@ function update(dt) {
     if (p.r <= BASE_R - 14) { explosion(p.x, p.y, p.h, p.kind === 'lob' ? 16 : 8); hurt(p.dmg, false, p.kind); S.projs.splice(k, 1); }
   }
 
+  // weather: lightning strikes and the laser's heat
+  if (S.jam) { S.jam.t -= dt; if (S.jam.t <= 0) S.jam = null; }
+  if (S.wx && S.wx.bolt && S.mode === 'wave') {
+    S.boltT -= dt;
+    if (S.boltT <= 0) {
+      S.boltT = rand(2.6, 4.2); S.bolts++;
+      const ws = S.load.filter(k => S.up[k] > 0);
+      if (S.bolts % 4 === 0 && ws.length) { const k = pick(ws); S.jam = { k, t: 3 }; boltTo(0, 40, 0); toast(`LIGHTNING · ${UP[k].label} JAMMED`, '#9ad0ff', 18); S.shake = Math.max(S.shake, 6); sfx('rail'); }
+      else { const c = S.units.filter(u => !u.dead && !u.gone && !u.def.crate && !u.def.part && u.r < 900); if (c.length) { const u = pick(c); u.cloak = false; boltTo(u.x, u.h + 6, -u.y); damage(u, u.def.boss ? u.max * 0.05 : Math.max(12, u.max * 0.4), 'bolt'); S.shake = Math.max(S.shake, 4); sfx('boom'); } }
+    }
+  }
+  const jm = k => S.jam && S.jam.k === k;
   // cannon
   S.fireT -= dt;
   if (S.fireT <= 0) {
@@ -1806,7 +1893,7 @@ function update(dt) {
 
   // missiles
   const fm = F('msl'), bl = Math.floor(Math.max(0, U.msl - 1) / 3) + (fm ? 2 : 0);
-  if (U.msl > 0) {
+  if (U.msl > 0 && !jm('msl')) {
     S.mslT -= dt;
     if (S.mslT <= 0) { S.mslT = 1.6 / rate * (fm ? 0.7 : 1); S.mslQ = fm ? 10 : 1 + Math.floor(U.msl / 2); S.mslQt = 0; }
     S.mslQt = (S.mslQt || 0) - dt;
@@ -1824,6 +1911,8 @@ function update(dt) {
     if (!m.t || m.t.dead || m.t.gone || m.t.sh) m.t = pickTarget();
     const sp = Math.min(540, Math.hypot(m.vx, m.vy) + 500 * dt); let dist = 200, th = 20;
     if (S.scr) { m.vx += rand(-1, 1) * 800 * dt; m.vy += rand(-1, 1) * 800 * dt; }
+    else if (S.wx && S.wx.mslW && m.age > 0.3 && Math.random() < dt * 1.2) m.t = null;   // dust breaks the lock now and then
+    if (S.wx && S.wx.mslW) { m.vx += Math.sin(S.t * 3 + k) * 700 * dt; m.vy += rand(-1, 1) * 300 * dt; }
     else if (m.t) { const dx = m.t.x - m.x, dy = m.t.y - m.y, d = Math.hypot(dx, dy) || 1, k2 = Math.min(1, 5 * dt); m.vx += (dx / d * sp - m.vx) * k2; m.vy += (dy / d * sp - m.vy) * k2; dist = d; th = m.t.h + 8; }
     const cur = Math.hypot(m.vx, m.vy) || 1; m.vx = m.vx / cur * sp; m.vy = m.vy / cur * sp;
     const ox = m.x, oy = m.y, oh = m.h;
@@ -1840,7 +1929,7 @@ function update(dt) {
   }
 
   // flak: engages aircraft anywhere in the lane, or ground targets near your aim
-  if (U.flk > 0) {
+  if (U.flk > 0 && !jm('flk')) {
     S.flkT -= dt;
     if (S.flkT <= 0) {
       let tg = null, bd = 1e9;
@@ -1876,7 +1965,7 @@ function update(dt) {
   }
 
   // railgun
-  if (U.rail > 0) {
+  if (U.rail > 0 && !jm('rail')) {
     const period = 4.2 / (1 + 0.15 * (U.rail - 1)) / rate;
     S.railT += dt; S.railC = Math.min(1, S.railT / period);
     if (S.railC > 0.55 && Math.random() < dt * (F('rail') ? 60 : 30)) {          // energy gathering at the rails while it charges
@@ -1898,10 +1987,10 @@ function update(dt) {
   }
 
   // airstrike
-  if (U.air > 0) {
+  if (U.air > 0 && !jm('air')) {
     if (!S.scr) S.airT -= dt;
     if (S.airT <= 0) {
-      const c = S.units.filter(u => !u.dead && !u.gone && !u.cloak && !u.inv && !u.def.crate && !u.def.air && u.r < 790), c1 = c.filter(u => CLS[u.type] === 'Siege'), c2 = c.filter(u => CLS[u.type] === 'Support' || u.def.boss), t = c.length ? pick(c1.length ? c1 : c2.length ? c2 : c) : null;
+      const c = S.units.filter(u => !u.dead && !u.gone && !u.cloak && !u.inv && !u.def.crate && !u.def.air && u.r < Math.min(790, S.wx && S.wx.vis || 790)), c1 = c.filter(u => CLS[u.type] === 'Siege'), c2 = c.filter(u => CLS[u.type] === 'Support' || u.def.boss), t = c.length ? pick(c1.length ? c1 : c2.length ? c2 : c) : null;
       if (!t) S.airT = 0.5;
       else { const fa = F('air'); S.airT = (fa ? 5 : Math.max(5.5, 11 - U.air)) / rate; for (const o of fa ? [-0.13, 0.13] : [0]) S.strikes.push({ a: clamp(t.a + o, -SPAN, SPAN), r: t.r, d: -420, next: 0, lvl: U.air, nb: fa ? 9 : 5, big: fa, mesh: jetPool.get() }); sfx('jet'); }
     }
@@ -1926,12 +2015,12 @@ function update(dt) {
     if (e >= 1) { areaDamage(b.x, b.y, b.R, b.dmg, 'air', 1); explosion(b.x, b.y, 6, b.sz); S.bombs.splice(k, 1); }
   }
   // EMP
-  if (U.emp > 0) {
+  if (U.emp > 0 && !jm('emp')) {
     S.empT -= dt; const ER = 440 * (1 + 0.08 * U.rng);
     if (S.empT <= 0) {
       if (!S.units.some(u => !u.dead && !u.def.crate && u.r < ER)) S.empT = 0.4;
       else {
-        const fe = F('emp'); S.empT = fe ? 6 : 9 - 0.3 * U.emp;
+        const fe = F('emp'); S.empT = (fe ? 6 : 9 - 0.3 * U.emp) * (S.wx && S.wx.empK || 1);
         for (const u of S.units.slice()) if (!u.dead && !u.def.crate && u.r < ER) {
           u.cloak = false; u.stun = fe ? 5 : 1.2 + 0.4 * U.emp;
           if (fe) { for (let i = 0; i < 6; i++) fire(u.x, u.h + 10, -u.y, rand(-80, 80), rand(20, 160), rand(-80, 80), 0.4, '#a8c8ff', 200); damage(u, u.max * 0.2 + 25, 'bomb'); }
@@ -1944,21 +2033,25 @@ function update(dt) {
 
   // lasers
   S.beams.length = 0;
-  if (U.lsr > 0) {
-    const fl = F('lsr'), nb = fl ? 1 : 1 + Math.floor((U.lsr - 1) / 3), dps = (16 + U.lsr * 7) * rate * (fl ? 4.5 : 1);
+  let lsrOn = U.lsr > 0 && !jm('lsr');
+  if (lsrOn && S.wx && S.wx.heat) { if (S.lsrOff > 0) { S.lsrOff -= dt; S.heat = Math.max(0, S.heat - dt / 2); lsrOn = false; if (S.lsrOff <= 0) S.heat = 0; } }
+  if (lsrOn) {
+    const fl = F('lsr'), nb = fl ? 1 : 1 + Math.floor((U.lsr - 1) / 3), dps = (16 + U.lsr * 7) * rate * (fl ? 4.5 : 1), LR = RNG() * (S.wx && S.wx.lsrR || 1);
     for (let j = 0; j < nb; j++) {
       const a = S.aim + (j - (nb - 1) / 2) * 5 * D2R, s = Math.sin(a), c = Math.cos(a);
-      let ex = s * RNG(), ey = c * RNG(), eh = 16, hit = false;
+      let ex = s * LR, ey = c * LR, eh = 16, hit = false;
       if (F('lsr')) {
-        for (const u of S.units) { if (u.dead || u.gone || u.cloak || u.inv) continue; const al = u.x * s + u.y * c; if (al < 40 || al > RNG() || Math.abs(u.x * c - u.y * s) > u.def.rad + 10) continue; damage(u, dps * dt, 'lsr'); hit = true; if (Math.random() < dt * 9) flash(u.x, u.y, u.h + 9, 30, 0xffc060); if (Math.random() < dt * 5) debris(u.x, u.y, u.h + 6, 1, '#2a2a26', 2.5, 110); if (Math.random() < dt * 12) spark(u.x, u.y, u.h + 8, '#ffb0a0'); }
+        for (const u of S.units) { if (u.dead || u.gone || u.cloak || u.inv) continue; const al = u.x * s + u.y * c; if (al < 40 || al > LR || Math.abs(u.x * c - u.y * s) > u.def.rad + 10) continue; damage(u, dps * dt, 'lsr'); hit = true; if (Math.random() < dt * 9) flash(u.x, u.y, u.h + 9, 30, 0xffc060); if (Math.random() < dt * 5) debris(u.x, u.y, u.h + 6, 1, '#2a2a26', 2.5, 110); if (Math.random() < dt * 12) spark(u.x, u.y, u.h + 8, '#ffb0a0'); }
       } else {
-        const u = aimTarget(a, 2);
+        const u = aimTarget(a, 2, false, LR / RNG());
         if (u) { hit = true; ex = u.x; ey = u.y; eh = u.h + (u.def.air ? 0 : 9); damage(u, dps * dt, 'lsr'); if (Math.random() < dt * 25) spark(u.x, u.y, eh, '#ffb0a0'); if (Math.random() < dt * 12) fire(u.x, eh, -u.y, rand(-45, 45), rand(20, 95), rand(-45, 45), 0.4, '#ffd0a0', 230); if (Math.random() < dt * 5) smoke(u.x, eh + 4, -u.y, rand(-5, 5), 16, rand(-5, 5), 0.9, 0.35); }
       }
       for (const p of S.projs) if (p.kind === 'rocket' && Math.abs(p.a - a) * p.r < 8) p.hp -= dps * dt;
-      if (fl && Math.random() < dt * 14) { const d = rand(90, RNG() - 40); scorch(s * d, c * d, rand(5, 9)); fire(s * d, 2, -c * d, rand(-20, 20), rand(30, 90), rand(-20, 20), 0.4, '#ffc060', 100); }
+      if (fl && Math.random() < dt * 14) { const d = rand(90, LR - 40); scorch(s * d, c * d, rand(5, 9)); fire(s * d, 2, -c * d, rand(-20, 20), rand(30, 90), rand(-20, 20), 0.4, '#ffc060', 100); }
       S.beams.push({ a, ex, ey, eh, hit });
     }
+    if (S.wx && S.wx.heat) { if (S.beams.some(b => b.hit)) S.heat += dt / 3; else S.heat = Math.max(0, S.heat - dt / 2);
+      if (S.heat >= 1) { S.lsrOff = 2; S.heat = 1; S.beams.length = 0; hint('overheat', 'LASER OVERHEATED · AIM OFF TARGET TO LET IT COOL', '#ffb070'); smoke(Math.sin(S.aim) * 30, 40, -Math.cos(S.aim) * 30, 0, 30, 0, 1.4, 0.6); } }
   }
   S.shake = Math.max(0, S.shake - 40 * dt); S.hurt = Math.max(0, S.hurt - dt);
   setHum(S.beams.some(b => b.hit) ? 0.06 : S.beams.length ? 0.02 : 0);
@@ -2062,7 +2155,14 @@ function sync(dt) {
 
 // ---------- HUD ----------
 let hudKey = '';
+function wxHud() {
+  const e = $('wxb'), X = phase === 'play' || phase === 'paused' ? S && S.wx : null; if (!X) { if (e.style.display !== 'none') e.style.display = 'none'; return; }
+  e.style.display = 'block';
+  const h = S.jam ? `⚡ ${UP[S.jam.k].label} JAMMED · ${Math.ceil(S.jam.t)}s` : `${X.icon} ${X.name}` + (X.heat && S.up.lsr > 0 ? `<i><b style="width:${Math.round(100 * S.heat)}%;background:${S.lsrOff > 0 ? '#ff4a3a' : '#ff8a3a'}"></b></i>` : '');
+  if (e._h !== h) { e._h = h; e.innerHTML = h; e.className = 'ui' + (S.jam ? ' jam' : ''); }
+}
 function hud(dt) {
+  wxHud();
   const key = [S.surv ? 'sv' : 'c', S.score, S.wave, S.level, Math.ceil(S.hp), F('gun'), F('msl'), F('lsr')].concat(UPK.map(k => S.up[k])).join();
   if (key !== hudKey) {
     hudKey = key;
@@ -2103,6 +2203,7 @@ const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 function headRow(text) { const d = document.createElement('div'); d.className = 'acth'; d.textContent = text; body.appendChild(d); }
 const wlabel = k => { const w = SAVE.w[k]; return w.m === 3 && w.l >= MAXL ? '★ ' + FIN[k][0] : `${MK[w.m]} · Lv ${w.l}/${MAXL}`; };
 function screenHome() {
+  if (curWx) setWx(null);
   phase = 'menu'; const done = SAVE.done.length, total = LEVELS.length, earned = SAVE.done.reduce((a, b) => a + (b || 0), 0), nw = Object.keys(SAVE.w).length;
   screen('', [], () => {
     const lg = mk('div', 'logo');
@@ -2115,7 +2216,7 @@ function screenHome() {
     else if (done >= total) bt('REPLAY<small>CAMPAIGN COMPLETE · IMPROVE YOUR STARS</small>', screenLevels, 'btn play', p);
     else bt(`${done ? 'CONTINUE' : 'START CAMPAIGN'}<small>LEVEL ${done + 1} · ${LEVELS[done].name}</small>`, () => done === 0 && !SAVE.done.length && !TEST ? startLevel(0, []) : screenArmory(done), 'btn play', p);
     { const D = dayInfo(), open = dailyOpen();
-      const b = bt(!open ? `DAILY OP<small>UNLOCKS AFTER LEVEL 1</small>` : D.done ? `DAILY OP ✓<small>NEXT OP IN ${untilTomorrow()}${D.streak > 1 ? ' · ' + D.streak + '-DAY STREAK' : ''}</small>` : `DAILY OP<small>${D.streak ? D.op.name + ' · UP TO 4★ · DAY ' + (D.streak + 1) : 'TODAY: ' + D.op.name + ' · UP TO 3★'}</small>`, screenDaily, 'btn sec dly' + (open ? '' : ' off') + (open && !D.done ? ' fresh' : ''), p); b.disabled = !open; }
+      const b = bt(!open ? `DAILY OP<small>UNLOCKS AFTER LEVEL 1</small>` : D.done ? `DAILY OP ✓<small>NEXT OP IN ${untilTomorrow()}${D.streak > 1 ? ' · ' + D.streak + '-DAY STREAK' : ''}</small>` : `DAILY OP<small>${D.streak ? D.op.name + ' · ' + WX[D.wx].icon + ' ' + WX[D.wx].name + ' · 4★' : D.op.name + ' · ' + WX[D.wx].icon + ' ' + WX[D.wx].name + ' · 3★'}</small>`, screenDaily, 'btn sec dly' + (open ? '' : ' off') + (open && !D.done ? ' fresh' : ''), p); b.disabled = !open; }
     { const open = done >= APL || TEST, sv = SAVE.sv; const b = bt(open ? `SURVIVAL<small>${sv && sv.wave ? 'BEST: WAVE ' + sv.wave + ' · SCORE ' + sv.score : 'ENDLESS WAVES · DRAFT YOUR TURRET'}</small>` : `SURVIVAL<small>UNLOCKS AFTER LEVEL ${APL}</small>`, startSurvival, 'btn sec surv' + (open ? '' : ' off'), p); b.disabled = !open; }
     if (!TEST) bt('LEVELS', screenLevels, 'btn sec', p);
     const r = mk('div', 'hrow', '', p);
@@ -2221,27 +2322,34 @@ function winLevel() {
   }, 'panel');
 }
 function startDaily() {
-  const L = opLevel(dayNum()); newGame(DLI, L.loan, L); phase = 'play'; $('fc').style.display = 'none'; S.tut = 0;
+  const L = opLevel(dayNow()), ld = dPick && dPickN === L.dnum ? dPick : L.loan.slice(0, 2); newGame(DLI, ld, L); phase = 'play'; $('fc').style.display = 'none'; S.tut = 0;
   $('overlay').classList.add('hide'); $('toasts').textContent = ''; sfx('start'); perf.n = perf.t = 0; drag = null; cgPlay(true);
 }
 function dayReward(st, D) { return st + (D.streak >= 1 ? 1 : 0); }   // the streak bonus starts on the second day in a row
 function screenDaily() {
-  phase = 'menu'; const D = dayInfo(), O = D.op, d = new Date();
+  phase = 'menu'; const D = dayInfo(), O = D.op, X = WX[D.wx], d = new Date(Date.now() + (TEST ? dOff : 0) * DAYMS);
+  if (dPickN !== D.n) { dPickN = D.n; dPick = O.loan.slice(0, 2); }
+  setWx(D.wx, O.sc);
   const byC = {}; [...new Set(O.pool)].forEach(k => (byC[CLS[k]] = byC[CLS[k]] || []).push(NAMES[k]));
   screen('', [], () => {
     const tb = mk('div', 'topbar'); bt('‹ HOME', screenHome, 'btn', tb); mk('h2', '', 'DAILY OP', tb); mk('div', 'schip', `★ ${starsLeft()}`, tb);
     mk('div', 'lvh', `<b>${O.name}</b><span>${d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} · ${ACTS[O.sc].name}. ${O.intro}</span>`);
+    mk('div', 'card wxc', `<h4><span>WEATHER · ${X.icon} ${X.name}</span></h4><p>${X.desc}</p><div class="gb">${X.good.map(k => `<em>▲ ${UP[k].label}</em>`).join('')}${X.bad.map(k => `<em class="b">▼ ${UP[k].label}</em>`).join('')}</div>`);
     const ic = mk('div', 'card c-intel'); mk('h4', '', '<span>ENEMY INTEL</span>', ic); const ch = mk('div', 'chips2', '', ic);
     Object.keys(byC).forEach(c => mk('div', 'ec', `<b>${c.toUpperCase()}</b>${byC[c].join(', ')}`, ch).style.setProperty('--c', CCOL[c] || '#fff'));
     if (O.boss) mk('div', 'ec', '<b>BOSS</b>arrives on the last wave', ch).style.setProperty('--c', CCOL.Boss);
     if (O.cloak) mk('div', 'ec', '<b>FOG</b>light units are cloaked', ch).style.setProperty('--c', '#9db0c2');
     if (O.elite) mk('div', 'ec', '<b>ELITE</b>gold units have triple health', ch).style.setProperty('--c', '#ffd24a');
-    const wc = mk('div', 'card c-weap'); mk('h4', '', '<span>LOADOUT</span><i>ON LOAN FOR TODAY</i>', wc); const g = mk('div', 'wgrid', '', wc);
-    ['gun'].concat(O.loan).forEach(k => mk('div', 'wcard on fixed', `<div class="n"><span>${UP[k].label}</span></div><div class="t">Tier 2 · Level 3</div>`, g));
+    const wc = mk('div', 'card c-weap'); mk('h4', '', '<span>LOADOUT</span><i>PICK 2 · ON LOAN TODAY</i>', wc); const g = mk('div', 'wgrid', '', wc);
+    const tag = k => X.good.includes(k) ? '<div class="wt g">▲ GOOD TODAY</div>' : X.bad.includes(k) ? '<div class="wt b">▼ WEAK TODAY</div>' : '';
+    mk('div', 'wcard on fixed', `<div class="n"><span>${UP.gun.label}</span></div><div class="t">Tier 2 · always on</div>${tag('gun')}`, g);
+    O.loan.forEach(k => { const c = bt(`<div class="n"><span>${UP[k].label}</span></div><div class="t">Tier 2 · Level 3</div>${tag(k)}`, () => {
+      if (dPick.includes(k)) return; dPick = [dPick[1], k]; screenDaily(); }, 'wcard pick' + (dPick.includes(k) ? ' on' : ' off'), g); });
     const rw = mk('div', 'card rec c-rec'); mk('h4', '', '<span>REWARD</span>', rw);
     const bonus = D.streak >= 1 && !D.done;
     mk('p', '', D.done ? `Cleared today with ${starStr(D.done)}. Replay to improve; only the extra stars are paid.` : `Up to 3★ for your campaign, by base health at the end.${bonus ? ` <b>+1★ streak bonus</b> (day ${D.streak + 1} in a row).` : ' Clear tomorrow too for a +1★ streak bonus.'}`, rw);
-    mk('p', 'note', `Tomorrow: ${D.next.name}. A new op starts at midnight.`);
+    mk('p', 'note', `Tomorrow: ${D.next.name} in ${WX[D.nwx].icon} ${WX[D.nwx].name.toLowerCase()}. A new op starts at midnight.`);
+    if (TEST) { const f = mk('div', 'foot'); bt('‹ PREV OP', () => { dOff--; screenDaily(); }, 'btn sec', f); mk('div', 'note', dOff ? `DAY ${dOff > 0 ? '+' : ''}${dOff}` : 'TODAY', f).style.whiteSpace = 'nowrap'; bt('NEXT OP ›', () => { dOff++; screenDaily(); }, 'btn sec', f); }
     const sb = mk('div', 'startbar'); bt(D.done ? 'PLAY AGAIN' : 'START', startDaily, 'btn wide go play', sb);
   }, 'armory');
 }
@@ -2255,10 +2363,10 @@ function dailyWin() {
     SAVE.bonus = (SAVE.bonus || 0) + paid; save();
   }
   screen('', [], () => {
-    mk('div', 'ph', `<b>OP COMPLETE</b><span>DAILY OP · ${S.L.name}</span>`);
+    mk('div', 'ph', `<b>OP COMPLETE</b><span>DAILY OP · ${S.L.name} · ${WX[S.L.wx].name}</span>`);
     mk('div', 'stars3', [1, 2, 3].map(q => `<i${q <= st ? ' class="f" style="animation-delay:' + (q * 0.18) + 's"' : ''}>★</i>`).join(''));
     const sr = mk('div', 'stats'); mk('div', 'stat', `<b>+${paid}★</b><span>TO CAMPAIGN</span>`, sr); mk('div', 'stat', `<b>${streak}</b><span>DAY STREAK</span>`, sr); mk('div', 'stat', `<b>★ ${starsLeft()}</b><span>STARS LEFT</span>`, sr);
-    mk('div', 'card nextc', `<h4><span>TOMORROW · ${D.next.name}</span></h4><p>${D.next.intro}</p><p class="ld">New op in <b>${untilTomorrow()}</b>. Clear it to make it a ${streak + 1}-day streak and earn <b>+1★</b> bonus.</p>`);
+    mk('div', 'card nextc', `<h4><span>TOMORROW · ${D.next.name} · ${WX[D.nwx].icon} ${WX[D.nwx].name}</span></h4><p>${D.next.intro} ${WX[D.nwx].short[0].toUpperCase() + WX[D.nwx].short.slice(1)}.</p><p class="ld">New op in <b>${untilTomorrow()}</b>. Clear it to make it a ${streak + 1}-day streak and earn <b>+1★</b> bonus.</p>`);
     const nx = SAVE.done.length < LEVELS.length;
     if (nx) bt(`CAMPAIGN<small>LEVEL ${SAVE.done.length + 1} · SPEND YOUR STARS</small>`, () => screenArmory(SAVE.done.length), 'btn play exit');
     bt('HOME', screenHome, nx ? 'btn sec' : 'btn play exit');
@@ -2268,8 +2376,8 @@ function dailyOver() {
   const D = dayInfo();
   screen('', [], () => {
     mk('div', 'ph bad', `<b>BASE DESTROYED</b><span>DAILY OP · ${S.L.name} · WAVE ${S.wave} OF ${S.L.waves}</span>`);
-    mk('div', 'card rec', `<h4><span>TIP</span></h4><p>Supply crates between waves upgrade the loaned weapons for this run. ${D.done ? 'You already cleared today; a retry can only improve your stars.' : 'You can retry as often as you like until midnight.'}</p>`);
-    bt('TRY AGAIN', startDaily, 'btn play'); bt('HOME', screenHome, 'btn sec');
+    mk('div', 'card rec', `<h4><span>TIP</span></h4><p>${WX[S.L.wx].name[0] + WX[S.L.wx].name.slice(1).toLowerCase()} favours ${WX[S.L.wx].good.map(k => UP[k].label.toLowerCase()).join(', ')}. Supply crates between waves upgrade the loaned weapons for this run. ${D.done ? 'You already cleared today; a retry can only improve your stars.' : 'You can retry as often as you like until midnight.'}</p>`);
+    bt('TRY AGAIN', screenDaily, 'btn play'); bt('HOME', screenHome, 'btn sec');
   }, 'panel');
 }
 function pause() {
@@ -2366,6 +2474,7 @@ function frame(t) {
   if (phase !== 'play') setHum(0);
   if (phase !== 'paused') sync(gdt);
   hud(dt); $('pause').style.display = phase === 'play' ? 'block' : 'none'; { const vis = phase === 'play' ? 'visible' : 'hidden'; if ($('hud').style.visibility !== vis) { $('hud').style.visibility = $('chips').style.visibility = vis; $('mute').style.display = phase === 'play' || phase === 'paused' ? 'block' : 'none'; } }
+  if (phase !== 'paused') wxFx(dt);
   if (!window.__norender) renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -2394,7 +2503,7 @@ window.__boss = type => { const u = unit(type, 0, 520); S.boss = u; S.queue = []
 window.__G = G; window.__T = T; window.__head = head; window.__cam = cam; window.__camera = camera; window.__S = () => S; window.__unitMat = unitMat; window.__DEF = DEF;
 window.__dlog = () => { const o = Object.assign({}, DLOG); for (const k in DLOG) delete DLOG[k]; return o; };
 window.__dbg = () => ({ t: +S.t.toFixed(2), phase, level: S.level + 1, wave: S.wave + '/' + S.L.waves, hp: Math.round(S.hp), mode: S.mode, units: S.units.length, up: Object.fromEntries(UPK.filter(k => S.up[k]).map(k => [k, S.up[k]])), save: JSON.stringify(SAVE), ov: $('ov-title').textContent });
-window.__surv = () => startSurvival(); window.__daily = n => { const L = opLevel(n == null ? dayNum() : n); newGame(DLI, L.loan, L); phase = 'play'; $('overlay').classList.add('hide'); cgPlay(true); }; window.__dayNum = dayNum; window.__OPS = OPS; window.__screenDaily = () => screenDaily();
+window.__surv = () => startSurvival(); window.__daily = (n, w, ld) => { const L = opLevel(n == null ? dayNum() : n); if (w) { L.wx = w; L.pool = opOf(L.dnum).pool.concat(WX[w].more || []); } L.loan = (ld || L.loan).slice(0, 2); newGame(DLI, L.loan, L); phase = 'play'; $('overlay').classList.add('hide'); cgPlay(true); }; window.__dayNum = dayNum; window.__OPS = OPS; window.__WX = WX; window.__screenDaily = () => screenDaily();
 window.__mus = () => ({ n: MUS.n, mode: MUS.mode, step: MUS.step, state: AU.ctx && AU.ctx.state, g: AU.musG && AU.musG.gain.value }); window.__crates = () => S.units.filter(u => u.def.crate && !u.gone && !u.dead).map(u => u.kind);
 window.__take = i => { const c = S.units.filter(u => u.def.crate && !u.gone && !u.dead); if (S.mode === 'drop' && c[i]) { takeCrate(c[i]); return true; } return false; };
 window.__win = hp => { if (hp != null) S.hp = hp; winLevel(); }; window.__lose = () => { phase = 'over'; screenOver(); };
