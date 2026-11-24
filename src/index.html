@@ -78,6 +78,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 .btn.play:active{transform:translateY(4px);box-shadow:0 2px 0 #1f3d1c}
 .btn.play small{font-size:12px;letter-spacing:.08em;opacity:.92;margin-top:3px}
 .btn.sec.surv{border-color:#f0a040;color:#ffe9a8}
+.btn.sec.dly{border-color:#7ad0ff;color:#d8f0ff}.btn.sec.dly.fresh{box-shadow:0 0 0 1px #7ad0ff,0 0 18px rgba(122,208,255,.35)}.newsc.dly b{color:#9ad8ff}
 .btn.sec small{font-size:10.5px;letter-spacing:.08em;opacity:.85;margin-top:2px}
 .btn.sec.off{opacity:.5}
 .btn.sec{width:100%;min-width:0;font-size:15px;letter-spacing:.06em;padding:12px;border-radius:11px;background:rgba(24,22,16,.82)}
@@ -1216,7 +1217,10 @@ function banner(text, col) {
   d.style.top = (17 + (document.querySelectorAll('.hint').length % 3) * 5) + '%';
   document.body.appendChild(d); setTimeout(() => d.remove(), 2900);
 }
-function hint(key, text, col) { if (hinted[key] || phase !== 'play') return; hinted[key] = 1; banner(text, col); }
+// first-time tips queue up one at a time, so several new enemy types in one wave never print on top of each other
+const hintQ = []; let hintBusy = 0;
+function hintNext() { hintBusy = 0; while (hintQ.length) { const h = hintQ.shift(); if (phase !== 'play') continue; banner(h[0], h[1]); hintBusy = 1; setTimeout(hintNext, 2600); return; } }
+function hint(key, text, col) { if (hinted[key] || phase !== 'play') return; hinted[key] = 1; hintQ.push([text, col]); if (!hintBusy) hintNext(); }
 
 // ---------- enemies ----------
 const DEF = {
@@ -1270,6 +1274,24 @@ const LEVELS = [
   { name: 'COMBINED ARMS', rec: ['lsr', 'rail'], why: 'both stop armour, and the railgun also cracks dug-in artillery', waves: 6, pool: ALL, cloak: 0.25, boss: 'both', intro: 'Everything at once. The heavy tank and the gunship return together.' },
   { name: 'FINAL ASSAULT', rec: ['lsr', 'air'], why: 'direct fire for the generator, then airstrikes do double to the hull', waves: 6, pool: ALL, cloak: 0.25, boss: 'fort', intro: 'A mobile fortress leads the last wave. It is immune until its shield generator dies.' }
 ];
+// ---- daily op: one mission per calendar day, same for everyone, loaned Tier 2 loadout; clearing it pays stars into the campaign
+const OPS = [
+  { name: 'ARMOUR RUSH', pool: ['tank', 'apc', 'ram', 'jeep', 'tank'], loan: ['lsr', 'rail'], boss: 'mammoth', sc: 0, intro: 'A tank column with breachers up front. Cannon fire barely scratches them.' },
+  { name: 'SKY STORM', pool: ['heli', 'bomber', 'drone', 'drone', 'jeep'], loan: ['flk', 'msl'], boss: 'gunship', sc: 2, intro: 'Helicopters, bombers and drone swarms from every side. Watch the flanks.' },
+  { name: 'FIRE CONVOY', pool: ['truck', 'truck', 'jeep', 'bike', 'drone'], loan: ['msl', 'lsr'], sc: 0, intro: 'Fuel trucks packed between gun trucks. Chain the explosions.' },
+  { name: 'BIG GUNS', pool: ['arty', 'mlrs', 'tank', 'jeep', 'drone'], loan: ['air', 'lsr'], sc: 2, intro: 'Artillery digs in on the ridge. Call airstrikes before the shells land.' },
+  { name: 'DOME LINE', pool: ['jammer', 'repair', 'tank', 'apc', 'jeep'], loan: ['emp', 'lsr'], sc: 1, intro: 'Shield trucks cover the armour. Drop the domes, then burn through.' },
+  { name: 'NIGHT GHOSTS', pool: ['jeep', 'bike', 'drone', 'drone', 'truck', 'heli'], loan: ['emp', 'flk'], cloak: 0.55, sc: 1, intro: 'Cloaked raiders in the dark. Pulse the EMP to reveal them.' },
+  { name: 'CARRIER STRIKE', pool: ['carrier', 'drone', 'heli', 'jeep', 'bomber'], loan: ['rail', 'flk'], boss: 'gunship', sc: 1, intro: 'Drone carriers stand off and launch wave after wave. Reach them with the railgun.' },
+  { name: 'IRON TIDE', pool: ['ram', 'tank', 'repair', 'jeep', 'apc'], loan: ['lsr', 'rail'], elite: 0.4, sc: 2, intro: 'Elite breachers with triple health, patched up by repair trucks.' }
+];
+const DLI = 5, DAYMS = 864e5;   // daily ops scale like level 6
+const dayNum = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / DAYMS);   // local calendar day
+const opOf = n => OPS[((n * 3) % OPS.length + OPS.length) % OPS.length];
+const opLevel = n => { const o = opOf(n); return Object.assign({ waves: 5, daily: 1, dnum: n }, o, { loanW: o.loan }); };
+const dayInfo = () => { const n = dayNum(), d = SAVE.dy || {}; return { n, op: opOf(n), next: opOf(n + 1), done: d.day === n ? d.st || 0 : 0, streak: d.last === n || d.last === n - 1 ? d.streak || 0 : 0 }; };
+const untilTomorrow = () => { const t = new Date(), m = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1) - t, h = Math.floor(m / 36e5); return h ? `${h}h ${Math.floor(m / 6e4) % 60}m` : `${Math.max(1, Math.floor(m / 6e4))}m`; };
+const dailyOpen = () => SAVE.done.length >= 1 || TEST;
 const DEV = /dev/.test(location.hash);
 const freshSave = () => ({ w: { gun: { m: 1, l: 1 } }, rpd: 0, atk: 0, rng: 0, done: [], spent: 0, load: [] });
 // saved progress lives in the host portal's data module when its SDK is present, and in the browser's own storage otherwise
@@ -1299,7 +1321,7 @@ function setTest(on) {
 }
 function save() { if (TEST) return; STORE.set('arcdef_camp3', JSON.stringify(SAVE)); }
 const unlockedW = () => WEAP.filter(k => SAVE.w[k]);
-const starsLeft = () => SAVE.done.reduce((a, b) => a + (b || 0), 0) - SAVE.spent;
+const starsLeft = () => SAVE.done.reduce((a, b) => a + (b || 0), 0) + (SAVE.bonus || 0) - SAVE.spent;
 const capOf = k => PASS.includes(k) ? RPDMAX : MAXL;
 function applyAct(a) {
   curAct = a; const A = ACTS[a];
@@ -1320,11 +1342,11 @@ function newGame(li, load, LS) {
         hp: 100, score: 0, wave: 0, aim: 0, fireT: 0, mslT: 1, novaT: 1, flkT: 0, railT: 0, railC: 0, railFx: 0, railA: 0, airT: 6, empT: 5,
         shake: 0, hurt: 0, flash: 0, slow: 0, t: 0, wt: 0, lastT: 0, mode: 'gap', gapT: 0.6, dropT: 0, hpM: 1, spdM: 1, boss: null, ev: null, lastEv: null,
         up: Object.fromEntries(UPK.map(k => [k, 0])), mk: Object.fromEntries(UPK.map(k => [k, 1])), pm: {}, level: li, L, load, dmgM: 1, act: Math.floor(li / APL) };
-  for (const k of ['gun'].concat(load)) { const w = L.surv ? { m: 1, l: 1 } : SAVE.w[k] || { m: 1, l: 1 }; S.up[k] = L.range ? MAXL : w.l; S.mk[k] = L.range ? 3 : w.m; }
-  for (const k of PASS) S.up[k] = L.surv ? 0 : L.range ? 3 : SAVE[k] || 0;
+  for (const k of ['gun'].concat(load)) { const w = L.surv ? { m: 1, l: 1 } : L.daily ? { m: 2, l: 3 } : SAVE.w[k] || { m: 1, l: 1 }; S.up[k] = L.range ? MAXL : w.l; S.mk[k] = L.range ? 3 : w.m; }
+  for (const k of PASS) S.up[k] = L.surv ? 0 : L.range ? 3 : L.daily ? 2 : SAVE[k] || 0;
   if (L.surv) { S.surv = 1; S.act = 0; S.kills = 0; for (const k in DLOG) delete DLOG[k]; }
   for (const k of UPK) S.pm[k] = Math.pow(2.5, S.mk[k] - 1);     // each mark is 2.5x the last
-  applyAct(S.act);
+  applyAct(L.daily ? L.sc : S.act);
   shocks.forEach(s => s.m.visible = false); crateLabels.forEach(s => s.visible = false);
 }
 function unit(type, a, r) {
@@ -2044,7 +2066,7 @@ function hud(dt) {
   const key = [S.surv ? 'sv' : 'c', S.score, S.wave, S.level, Math.ceil(S.hp), F('gun'), F('msl'), F('lsr')].concat(UPK.map(k => S.up[k])).join();
   if (key !== hudKey) {
     hudKey = key;
-    $('score').textContent = 'SCORE ' + S.score; $('wave').textContent = S.surv ? `WAVE ${Math.max(1, S.wave)}` : `L${S.level + 1} · WAVE ${Math.max(1, S.wave)}/${S.L.waves}`;
+    $('score').textContent = 'SCORE ' + S.score; $('wave').textContent = S.surv ? `WAVE ${Math.max(1, S.wave)}` : `${S.L.daily ? 'OP' : 'L' + (S.level + 1)} · WAVE ${Math.max(1, S.wave)}/${S.L.waves}`;
     $('hpf').style.width = S.hp + '%'; $('hpf').style.background = S.hp > 60 ? '#6ad36a' : S.hp > 30 ? '#ffc83a' : '#ff4a3a';
     $('chips').innerHTML = (PASS.some(k => S.up[k] > 0) ? `<div class="chip pas" style="--c:#8a8f86">${PASS.filter(k => S.up[k] > 0).map(k => UP[k].label + ' ' + S.up[k]).join(' · ')}</div>` : '') + UPK.filter(k => S.up[k] > 0 && !PASS.includes(k)).map(k => `<div class="chip" style="--c:${UP[k].col}">${UP[k].label}${F(k) && FIN[k] ? ' ★ ' + FIN[k][0] : (FIN[k] ? ' T' + S.mk[k] + ' · Lv' : '') + ' ' + S.up[k]}</div>`).join('');
   }
@@ -2084,7 +2106,7 @@ function screenHome() {
   phase = 'menu'; const done = SAVE.done.length, total = LEVELS.length, earned = SAVE.done.reduce((a, b) => a + (b || 0), 0), nw = Object.keys(SAVE.w).length;
   screen('', [], () => {
     const lg = mk('div', 'logo');
-    mk('div', 'k', 'TURRET COMMAND', lg); mk('div', 't', 'BUNKER<span>BARRAGE</span>', lg); mk('div', 'bar', '', lg);
+    mk('div', 't', 'BUNKER<span>BARRAGE</span>', lg); mk('div', 'bar', '', lg);
     mk('div', 's', TEST ? 'TEST MODE · every level open, nothing is saved' : 'Hold the line. Pick the right guns.', lg);
     const p = mk('div', 'hpanel');
     const st = mk('div', 'stats', '', p);
@@ -2092,6 +2114,8 @@ function screenHome() {
     if (TEST) bt(`CHOOSE A LEVEL<small>ALL ${LEVELS.length} OPEN</small>`, screenLevels, 'btn play', p);
     else if (done >= total) bt('REPLAY<small>CAMPAIGN COMPLETE · IMPROVE YOUR STARS</small>', screenLevels, 'btn play', p);
     else bt(`${done ? 'CONTINUE' : 'START CAMPAIGN'}<small>LEVEL ${done + 1} · ${LEVELS[done].name}</small>`, () => done === 0 && !SAVE.done.length && !TEST ? startLevel(0, []) : screenArmory(done), 'btn play', p);
+    { const D = dayInfo(), open = dailyOpen();
+      const b = bt(!open ? `DAILY OP<small>UNLOCKS AFTER LEVEL 1</small>` : D.done ? `DAILY OP ✓<small>NEXT OP IN ${untilTomorrow()}${D.streak > 1 ? ' · ' + D.streak + '-DAY STREAK' : ''}</small>` : `DAILY OP<small>${D.streak ? D.op.name + ' · UP TO 4★ · DAY ' + (D.streak + 1) : 'TODAY: ' + D.op.name + ' · UP TO 3★'}</small>`, screenDaily, 'btn sec dly' + (open ? '' : ' off') + (open && !D.done ? ' fresh' : ''), p); b.disabled = !open; }
     { const open = done >= APL || TEST, sv = SAVE.sv; const b = bt(open ? `SURVIVAL<small>${sv && sv.wave ? 'BEST: WAVE ' + sv.wave + ' · SCORE ' + sv.score : 'ENDLESS WAVES · DRAFT YOUR TURRET'}</small>` : `SURVIVAL<small>UNLOCKS AFTER LEVEL ${APL}</small>`, startSurvival, 'btn sec surv' + (open ? '' : ' off'), p); b.disabled = !open; }
     if (!TEST) bt('LEVELS', screenLevels, 'btn sec', p);
     const r = mk('div', 'hrow', '', p);
@@ -2165,12 +2189,14 @@ function startLevel(i, load) {
 }
 const soundBtn = (parent, cls) => bt(AU.on ? 'SOUND ON' : 'SOUND OFF', b => { $('mute').dispatchEvent(new Event('pointerdown')); b.textContent = AU.on ? 'SOUND ON' : 'SOUND OFF'; }, cls || 'btn', parent);
 function winLevel() {
+  if (S.L.daily) return dailyWin();
   phase = 'won'; const i = S.level, L = S.L, st = S.hp >= 70 ? 3 : S.hp >= 35 ? 2 : 1;
   for (const k of ['gun'].concat(S.load)) SAVE.w[k].l = S.up[k]; PASS.forEach(k => SAVE[k] = S.up[k]);    // levels are kept
   const first = !SAVE.done[i]; SAVE.done[i] = Math.max(SAVE.done[i] || 0, st);
   let news = '', act = '';
   if (L.unlock && !SAVE.w[L.unlock]) { const m0 = i >= 3 ? 2 : 1; SAVE.w[L.unlock] = { m: m0, l: 1 }; news = `<b>NEW WEAPON · ${UP[L.unlock].label}</b>${UP[L.unlock].desc}.${m0 > 1 ? ' It arrives at Tier 2.' : ''}`; }
   if (first && i % APL === APL - 1 && i < LEVELS.length - 1) act = `Act ${(i + 1) / APL + 1} unlocked.`;
+  const dnew = first && i === 0 && !TEST;
   save(); sfx('evo'); setHum(0);
   const opts = ['gun'].concat(unlockedW()).filter(k => SAVE.w[k].l < MAXL).concat(PASS.filter(k => (SAVE[k] || 0) < RPDMAX)), last = i + 1 === LEVELS.length;
   const quick = !last && !TEST && i + 1 < APL;   // act 1: no loadout screen between levels
@@ -2182,6 +2208,7 @@ function winLevel() {
     const sr = mk('div', 'stats'); mk('div', 'stat', `<b>${Math.round(S.hp)}%</b><span>BASE HEALTH</span>`, sr); mk('div', 'stat', `<b>${S.score}</b><span>SCORE</span>`, sr); mk('div', 'stat', `<b>★ ${starsLeft()}</b><span>STARS LEFT</span>`, sr);
     if (news) mk('div', 'card newsc', news);
     if (act) mk('div', 'card newsc', `<b>${act.toUpperCase()}</b>Tougher enemies, and your new weapons start to matter.`);
+    if (dnew) mk('div', 'card newsc dly', `<b>DAILY OP UNLOCKED</b>A new mission every day, on the home screen. Clear it for up to 3★, and keep a streak going for a bonus.`);
     if (last) mk('div', 'card newsc', '<b>THE LINE HELD</b>More missions are on the way. Replay any level to improve your stars.');
     if (quick) { const N = LEVELS[i + 1], ld = ['gun'].concat(recLoad(i + 1)).map(k => UP[k].label).join(' + ');
       mk('div', 'card nextc', `<h4><span>NEXT · LEVEL ${i + 2} · ${N.name}</span></h4><p>${N.intro}</p><p class="ld">Loadout: <b>${ld}</b></p>`); }
@@ -2193,12 +2220,64 @@ function winLevel() {
     else bt(last ? 'DONE' : opts.length ? 'SKIP BONUS' : 'CONTINUE', next, opts.length ? 'btn sec exit' : 'btn play exit');
   }, 'panel');
 }
+function startDaily() {
+  const L = opLevel(dayNum()); newGame(DLI, L.loan, L); phase = 'play'; $('fc').style.display = 'none'; S.tut = 0;
+  $('overlay').classList.add('hide'); $('toasts').textContent = ''; sfx('start'); perf.n = perf.t = 0; drag = null; cgPlay(true);
+}
+function dayReward(st, D) { return st + (D.streak >= 1 ? 1 : 0); }   // the streak bonus starts on the second day in a row
+function screenDaily() {
+  phase = 'menu'; const D = dayInfo(), O = D.op, d = new Date();
+  const byC = {}; [...new Set(O.pool)].forEach(k => (byC[CLS[k]] = byC[CLS[k]] || []).push(NAMES[k]));
+  screen('', [], () => {
+    const tb = mk('div', 'topbar'); bt('‹ HOME', screenHome, 'btn', tb); mk('h2', '', 'DAILY OP', tb); mk('div', 'schip', `★ ${starsLeft()}`, tb);
+    mk('div', 'lvh', `<b>${O.name}</b><span>${d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} · ${ACTS[O.sc].name}. ${O.intro}</span>`);
+    const ic = mk('div', 'card c-intel'); mk('h4', '', '<span>ENEMY INTEL</span>', ic); const ch = mk('div', 'chips2', '', ic);
+    Object.keys(byC).forEach(c => mk('div', 'ec', `<b>${c.toUpperCase()}</b>${byC[c].join(', ')}`, ch).style.setProperty('--c', CCOL[c] || '#fff'));
+    if (O.boss) mk('div', 'ec', '<b>BOSS</b>arrives on the last wave', ch).style.setProperty('--c', CCOL.Boss);
+    if (O.cloak) mk('div', 'ec', '<b>FOG</b>light units are cloaked', ch).style.setProperty('--c', '#9db0c2');
+    if (O.elite) mk('div', 'ec', '<b>ELITE</b>gold units have triple health', ch).style.setProperty('--c', '#ffd24a');
+    const wc = mk('div', 'card c-weap'); mk('h4', '', '<span>LOADOUT</span><i>ON LOAN FOR TODAY</i>', wc); const g = mk('div', 'wgrid', '', wc);
+    ['gun'].concat(O.loan).forEach(k => mk('div', 'wcard on fixed', `<div class="n"><span>${UP[k].label}</span></div><div class="t">Tier 2 · Level 3</div>`, g));
+    const rw = mk('div', 'card rec c-rec'); mk('h4', '', '<span>REWARD</span>', rw);
+    const bonus = D.streak >= 1 && !D.done;
+    mk('p', '', D.done ? `Cleared today with ${starStr(D.done)}. Replay to improve; only the extra stars are paid.` : `Up to 3★ for your campaign, by base health at the end.${bonus ? ` <b>+1★ streak bonus</b> (day ${D.streak + 1} in a row).` : ' Clear tomorrow too for a +1★ streak bonus.'}`, rw);
+    mk('p', 'note', `Tomorrow: ${D.next.name}. A new op starts at midnight.`);
+    const sb = mk('div', 'startbar'); bt(D.done ? 'PLAY AGAIN' : 'START', startDaily, 'btn wide go play', sb);
+  }, 'armory');
+}
+function dailyWin() {
+  phase = 'won'; setHum(0); sfx('evo'); const st = S.hp >= 70 ? 3 : S.hp >= 35 ? 2 : 1, D = dayInfo();
+  let paid = 0, streak = D.streak;
+  if (!TEST) {
+    const dy = SAVE.dy = SAVE.dy || { streak: 0, best: 0 };
+    if (dy.day !== D.n) { streak = dy.last === D.n - 1 ? (dy.streak || 0) + 1 : 1; paid = dayReward(st, { streak: streak - 1 }); dy.day = D.n; dy.st = st; dy.last = D.n; dy.streak = streak; dy.best = Math.max(dy.best || 0, streak); dy.runs = (dy.runs || 0) + 1; }
+    else if (st > (dy.st || 0)) { paid = st - dy.st; dy.st = st; }
+    SAVE.bonus = (SAVE.bonus || 0) + paid; save();
+  }
+  screen('', [], () => {
+    mk('div', 'ph', `<b>OP COMPLETE</b><span>DAILY OP · ${S.L.name}</span>`);
+    mk('div', 'stars3', [1, 2, 3].map(q => `<i${q <= st ? ' class="f" style="animation-delay:' + (q * 0.18) + 's"' : ''}>★</i>`).join(''));
+    const sr = mk('div', 'stats'); mk('div', 'stat', `<b>+${paid}★</b><span>TO CAMPAIGN</span>`, sr); mk('div', 'stat', `<b>${streak}</b><span>DAY STREAK</span>`, sr); mk('div', 'stat', `<b>★ ${starsLeft()}</b><span>STARS LEFT</span>`, sr);
+    mk('div', 'card nextc', `<h4><span>TOMORROW · ${D.next.name}</span></h4><p>${D.next.intro}</p><p class="ld">New op in <b>${untilTomorrow()}</b>. Clear it to make it a ${streak + 1}-day streak and earn <b>+1★</b> bonus.</p>`);
+    const nx = SAVE.done.length < LEVELS.length;
+    if (nx) bt(`CAMPAIGN<small>LEVEL ${SAVE.done.length + 1} · SPEND YOUR STARS</small>`, () => screenArmory(SAVE.done.length), 'btn play exit');
+    bt('HOME', screenHome, nx ? 'btn sec' : 'btn play exit');
+  }, 'panel');
+}
+function dailyOver() {
+  const D = dayInfo();
+  screen('', [], () => {
+    mk('div', 'ph bad', `<b>BASE DESTROYED</b><span>DAILY OP · ${S.L.name} · WAVE ${S.wave} OF ${S.L.waves}</span>`);
+    mk('div', 'card rec', `<h4><span>TIP</span></h4><p>Supply crates between waves upgrade the loaned weapons for this run. ${D.done ? 'You already cleared today; a retry can only improve your stars.' : 'You can retry as often as you like until midnight.'}</p>`);
+    bt('TRY AGAIN', startDaily, 'btn play'); bt('HOME', screenHome, 'btn sec');
+  }, 'panel');
+}
 function pause() {
   if (phase !== 'play') return;
   phase = 'paused'; drag = null; keys.left = keys.right = false; setHum(0);
   screen('', [], () => {
-    mk('div', 'ph', `<b>PAUSED</b><span>${S.surv ? 'SURVIVAL · WAVE ' + Math.max(1, S.wave) : 'LEVEL ' + (S.level + 1) + ' · ' + S.L.name + ' · WAVE ' + Math.max(1, S.wave) + ' OF ' + S.L.waves}</span>`);
-    bt('RESUME', resume, 'btn play'); bt(S.surv ? 'RESTART RUN' : 'RESTART LEVEL', () => S.surv ? startSurvival() : screenArmory(S.level), 'btn sec');
+    mk('div', 'ph', `<b>PAUSED</b><span>${S.surv ? 'SURVIVAL · WAVE ' + Math.max(1, S.wave) : (S.L.daily ? 'DAILY OP' : 'LEVEL ' + (S.level + 1)) + ' · ' + S.L.name + ' · WAVE ' + Math.max(1, S.wave) + ' OF ' + S.L.waves}</span>`);
+    bt('RESUME', resume, 'btn play'); bt(S.surv ? 'RESTART RUN' : 'RESTART LEVEL', () => S.surv ? startSurvival() : S.L.daily ? startDaily() : screenArmory(S.level), 'btn sec');
     const r = mk('div', 'hrow'); soundBtn(r); bt('QUIT TO HOME', screenHome, 'btn', r);
     mk('p', 'note', 'Upgrades from this attempt are not kept if you restart or quit.').style.textAlign = 'center';
   }, 'panel');
@@ -2225,6 +2304,7 @@ function screenSurvOver() {
 }
 function screenOver() {
   if (S.surv) return screenSurvOver();
+  if (S.L.daily) return dailyOver();
   const L = S.L, miss = (L.rec || []).filter(k => SAVE.w[k] && !S.load.includes(k));
   screen('', [], () => {
     mk('div', 'ph bad', `<b>BASE DESTROYED</b><span>LEVEL ${S.level + 1} · ${L.name} · WAVE ${S.wave} OF ${L.waves}</span>`);
@@ -2314,7 +2394,7 @@ window.__boss = type => { const u = unit(type, 0, 520); S.boss = u; S.queue = []
 window.__G = G; window.__T = T; window.__head = head; window.__cam = cam; window.__camera = camera; window.__S = () => S; window.__unitMat = unitMat; window.__DEF = DEF;
 window.__dlog = () => { const o = Object.assign({}, DLOG); for (const k in DLOG) delete DLOG[k]; return o; };
 window.__dbg = () => ({ t: +S.t.toFixed(2), phase, level: S.level + 1, wave: S.wave + '/' + S.L.waves, hp: Math.round(S.hp), mode: S.mode, units: S.units.length, up: Object.fromEntries(UPK.filter(k => S.up[k]).map(k => [k, S.up[k]])), save: JSON.stringify(SAVE), ov: $('ov-title').textContent });
-window.__surv = () => startSurvival();
+window.__surv = () => startSurvival(); window.__daily = n => { const L = opLevel(n == null ? dayNum() : n); newGame(DLI, L.loan, L); phase = 'play'; $('overlay').classList.add('hide'); cgPlay(true); }; window.__dayNum = dayNum; window.__OPS = OPS; window.__screenDaily = () => screenDaily();
 window.__mus = () => ({ n: MUS.n, mode: MUS.mode, step: MUS.step, state: AU.ctx && AU.ctx.state, g: AU.musG && AU.musG.gain.value }); window.__crates = () => S.units.filter(u => u.def.crate && !u.gone && !u.dead).map(u => u.kind);
 window.__take = i => { const c = S.units.filter(u => u.def.crate && !u.gone && !u.dead); if (S.mode === 'drop' && c[i]) { takeCrate(c[i]); return true; } return false; };
 window.__win = hp => { if (hp != null) S.hp = hp; winLevel(); }; window.__lose = () => { phase = 'over'; screenOver(); };
