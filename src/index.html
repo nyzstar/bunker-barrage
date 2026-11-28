@@ -1286,7 +1286,7 @@ const LEVELS = [
   { name: 'IRON GUARD', rec: ['lsr', 'rail'], why: 'double damage to breachers and elite tanks', waves: 5, pool: ['ram', 'tank', 'heli', 'repair', 'jeep'], elite: 0.5, intro: 'Breachers ignore cannon fire and hit the base for 40. Elite units (gold marker) have triple health.' },
   { name: 'COMBINED ARMS', rec: ['lsr', 'rail'], why: 'both stop armour, and the railgun also cracks dug-in artillery', waves: 6, pool: ALL, cloak: 0.25, boss: 'both', intro: 'Everything at once. The heavy tank and the gunship return together.' },
   { name: 'FINAL ASSAULT', rec: ['lsr', 'air'], why: 'direct fire for the generator, then airstrikes do double to the hull', waves: 6, pool: ALL, cloak: 0.25, boss: 'fort', intro: 'A mobile fortress leads the last wave. It is immune until its shield generator dies.' },
-  { name: 'EVACUATION', evac: 1, act: 2, hpK: 0.8, rec: ['lsr', 'flk'], why: 'everything comes at once; the laser holds the ground and flak clears the sky', waves: 6, pool: ALL, boss: 'mammoth', intro: 'An ICBM is inbound. Your bunker rolls out on tracks, so most artillery shells overshoot. Hold off everything in the way until you clear the blast zone.' }
+  { name: 'EVACUATION', evac: 1, act: 2, hpK: 0.9, budK: 1.35, elite: 0.18, mid: { 3: 'mammoth', 6: 'gunship' }, rec: ['lsr', 'flk'], why: 'everything comes at once; the laser holds the ground and flak clears the sky', waves: 8, pool: ALL, boss: 'both', intro: 'An ICBM is inbound. Your bunker rolls out on tracks, so most artillery shells overshoot. Hold off everything in the way until you clear the blast zone.' }
 ];
 // ---- daily op: one mission per calendar day, same for everyone, loaned Tier 2 loadout; clearing it pays stars into the campaign
 const OPS = [
@@ -1707,8 +1707,12 @@ function startWave() {
   for (let i = 0; i < S.level; i++) { cum += LEVELS[i].waves; if (Math.floor(i / APL) === S.act) inAct += LEVELS[i].waves; }
   S.hpM = (rg ? 14 : ACTM[S.act]) * (1 + 0.07 * inAct) * (L.hpK || 1) * (L.daily ? S.wx.hpK || 1 : 1); S.spdM = 1 + Math.min(0.4, cum * 0.006); S.dmgM = 1.5 * (1 + S.act * 0.5 + 0.02 * inAct);
   if (S.level === 0) { S.hpM *= 0.6; S.dmgM *= 0.3; }   // the first level forgives a player who is still reading the screen
-  S.queue = genWave((Math.min(22, 1.5 + 0.6 * cum) + rg * 5) * (S.level === 0 ? 1.4 : 1), L, last); S.wt = 0; S.mode = 'wave';
-  banner(last ? (L.boss ? 'FINAL WAVE — BOSS' : 'FINAL WAVE') : `WAVE ${S.wave} OF ${L.waves}`, last ? '#ff9a8a' : '#fff');
+  if (L.evac) { const nF = ['gun'].concat(S.load).filter(k => F(k)).length; S.hpM *= 0.75 + 0.5 * nF; S.dmgM *= 1 + 0.05 * nF; }   // the finale scales with how far your guns have come
+  const mb = L.mid && L.mid[S.wave];   // the finale sends bosses mid-run too
+  S.queue = genWave((Math.min(22, 1.5 + 0.6 * cum) + rg * 5) * (S.level === 0 ? 1.4 : 1) * (L.budK || 1), mb ? Object.assign({}, L, { boss: mb }) : L, last || !!mb); S.wt = 0; S.mode = 'wave';
+  const evb = S.ev && { 3: '⚠ HEAVY ARMOUR ON THE ROAD', 6: '⚠ GUNSHIP INBOUND', [L.waves]: '⚠ FINAL PUSH · LAST KILOMETRES' }[S.wave];
+  banner(evb || (last ? (L.boss ? 'FINAL WAVE — BOSS' : 'FINAL WAVE') : `WAVE ${S.wave} OF ${L.waves}`), evb || last ? '#ff9a8a' : '#fff');
+  if (mb) sfx('alarm');
   if (last && L.boss) sfx('alarm');
   if (S.act >= 1 && !rg) hint('vet', 'RED VETERANS ARE TOUGHER AND FIRE FASTER', '#ff9a8a');
 }
