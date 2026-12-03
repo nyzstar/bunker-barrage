@@ -83,6 +83,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #ntitle{position:absolute;left:0;right:0;top:auto;bottom:calc(10vh + 9%);text-align:center;color:#fff;opacity:0;letter-spacing:.02em;transition:opacity 1.4s ease,letter-spacing 4s ease;font:900 italic clamp(44px,12vw,104px)/1 system-ui,sans-serif;text-shadow:0 4px 0 #3a1406,0 8px 40px rgba(255,120,40,.9)}#ntitle small{display:block;font:700 clamp(11px,3.2vw,16px)/1.5 system-ui,sans-serif;letter-spacing:.16em;margin-top:16px;color:#ffe2c0;text-shadow:0 2px 12px rgba(0,0,0,.8)}#ntitle.on{opacity:1;letter-spacing:.07em}
 #nskip{position:absolute;right:14px;bottom:calc(10vh + 10px);font:800 11px system-ui,sans-serif;letter-spacing:.14em;color:#fff;opacity:0;transition:opacity .6s}
 #heatfx{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 90% 75% at 50% 42%,rgba(255,150,40,0) 55%,rgba(255,120,30,.22) 85%,rgba(255,90,20,.34) 100%);animation:hpulse 3.2s ease-in-out infinite alternate}@keyframes hpulse{from{opacity:.65}to{opacity:1}}
+#empfx{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:empf 2.3s ease-out forwards;background:radial-gradient(circle at 50% 70%,rgba(220,240,255,.95),rgba(90,150,255,.55) 45%,rgba(10,20,50,.85))}#empfx div{font:900 26px/1.2 system-ui,sans-serif;letter-spacing:.08em;color:#fff;text-align:center;text-shadow:0 0 18px #6ab8ff;animation:empg .18s steps(2) infinite}#empfx small{display:block;font-size:13px;letter-spacing:.2em;color:#bfe0ff;margin-top:6px}@keyframes empf{0%{background-color:#fff;opacity:1}12%{opacity:1}100%{opacity:.92;background:rgba(6,10,24,.9)}}@keyframes empg{50%{transform:translateX(2px);opacity:.82}}
 #wxi{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translateX(-50%);z-index:5;pointer-events:none;width:min(340px,88vw);background:rgba(12,14,20,.78);border:1px solid rgba(255,255,255,.14);border-left:4px solid #7ad0ff;border-radius:12px;padding:10px 13px;color:#fff;font:600 13px/1.4 system-ui,sans-serif;transition:opacity .6s}#wxi b{display:block;font-weight:900;letter-spacing:.08em;font-size:15px;color:#cfe8ff;margin-bottom:3px}#wxi.hide{opacity:0}
 #wxb{position:fixed;right:auto!important;width:auto!important;top:calc(env(safe-area-inset-top) + 40px);left:50%;transform:translateX(-50%);z-index:6;font:800 11px/1 system-ui,sans-serif;letter-spacing:.1em;color:#e8f2ff;background:rgba(10,14,22,.55);padding:5px 10px;border-radius:12px;white-space:nowrap;display:none;pointer-events:none}
 #wxb i{display:inline-block;width:46px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-left:7px;vertical-align:1px;overflow:hidden}#wxb i b{display:block;height:100%;background:#ff8a3a}#wxb.jam{color:#9ad0ff}
@@ -229,8 +230,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 <div id="flash" class="ui"></div>
 <div id="overlay" class="ui"><h1 id="ov-title"></h1><div id="ov-lines"></div><div id="ov-body"></div><div id="cta"></div></div>
 
-<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
-<script src="three.min.js"></script>
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script><script src="three.min.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -1233,7 +1233,8 @@ function banner(text, col) {
 // first-time tips queue up one at a time, so several new enemy types in one wave never print on top of each other
 const hintQ = []; let hintBusy = 0;
 function hintNext() { hintBusy = 0; while (hintQ.length) { const h = hintQ.shift(); if (phase !== 'play') continue; banner(h[0], h[1]); hintBusy = 1; setTimeout(hintNext, 2600); return; } }
-function hint(key, text, col) { if (hinted[key] || phase !== 'play') return; hinted[key] = 1; hintQ.push([text, col]); if (!hintBusy) hintNext(); }
+function hint(key, text, col) { if (hinted[key] || phase !== 'play' || (S && S.L && S.L.prologue)) return;   // enemy tips wait for the campaign
+  hinted[key] = 1; hintQ.push([text, col]); if (!hintBusy) hintNext(); }
 
 // ---------- enemies ----------
 const DEF = {
@@ -1273,6 +1274,7 @@ const ACTS = [
 ];
 const RANGE = 'A preview of what your weapons become at Tier 3, level 5. Nothing you do here is kept.';
 const APL = 4;   // levels per act
+const PRO = { name: 'LAST STAND', prologue: 1, range: ['msl', 'lsr', 'flk'], waves: 4, pool: ['jeep', 'tank', 'heli', 'drone', 'drone', 'truck', 'bike', 'bomber'], boss: 'both', budK: 2.2, tK: 0.42, intro: '' };
 const LEVELS = [
   { name: 'OUTPOST', waves: 4, pool: ['jeep', 'jeep', 'bike'], unlock: 'flk', intro: 'Gun trucks rush the base. Learn to track them.' },
   { name: 'SWARM', rec: ['flk'], why: 'triple damage to drones, where cannon fire does half', waves: 4, pool: ['jeep', 'drone', 'drone', 'bike'], unlock: 'msl', intro: 'Drone swarms and scout bikes. Flak bursts shred the drones.' },
@@ -1582,6 +1584,7 @@ function newGame(li, load, LS) {
   for (const k of UPK) S.pm[k] = Math.pow(2.5, S.mk[k] - 1);     // each mark is 2.5x the last
   if (L.daily) setWx(L.wx, L.sc); else applyAct(S.act);
   hintQ.length = 0; document.querySelectorAll('.hint').forEach(e => e.remove());
+  wxIntro.style.cssText = '';
   S.ev = L.evac ? { v: 0, km: 12.4, launch: 0, ct: 0, wf: 0 } : null; evacSet(!!L.evac); turret.position.y = 0; cam.height = cam0.height; cam.back = cam0.back;
   S.wx = L.daily ? WX[L.wx] : null; S.boltT = 4; S.jam = null; S.heat = 0; S.lsrOff = 0; S.bolts = 0;
   shocks.forEach(s => s.m.visible = false); crateLabels.forEach(s => s.visible = false);
@@ -1615,7 +1618,7 @@ function genWave(w, L, last) {
       budget -= n * 0.5;
     }
     else { q.push({ t, type: k, a }); budget -= d.cost; }
-    t += rand(1.3, 2.8) * Math.max(0.45, 1 - w * 0.02);
+    t += rand(1.3, 2.8) * Math.max(0.45, 1 - w * 0.02) * (L.tK || 1);
   }
   q.sort((a, b) => a.t - b.t); S.lastT = t; return q;
 }
@@ -1707,6 +1710,7 @@ function startWave() {
   for (let i = 0; i < S.level; i++) { cum += LEVELS[i].waves; if (Math.floor(i / APL) === S.act) inAct += LEVELS[i].waves; }
   S.hpM = (rg ? 14 : ACTM[S.act]) * (1 + 0.07 * inAct) * (L.hpK || 1) * (L.daily ? S.wx.hpK || 1 : 1); S.spdM = 1 + Math.min(0.4, cum * 0.006); S.dmgM = 1.5 * (1 + S.act * 0.5 + 0.02 * inAct);
   if (S.level === 0) { S.hpM *= 0.6; S.dmgM *= 0.3; }   // the first level forgives a player who is still reading the screen
+  if (L.prologue) { S.hpM *= 0.8; S.dmgM *= 0.5; }
   if (L.evac) { const nF = ['gun'].concat(S.load).filter(k => F(k)).length; S.hpM *= 0.75 + 0.5 * nF; S.dmgM *= 1 + 0.05 * nF; }   // the finale scales with how far your guns have come
   const mb = L.mid && L.mid[S.wave];   // the finale sends bosses mid-run too
   S.queue = genWave((Math.min(22, 1.5 + 0.6 * cum) + rg * 5) * (S.level === 0 ? 1.4 : 1) * (L.budK || 1), mb ? Object.assign({}, L, { boss: mb }) : L, last || !!mb); S.wt = 0; S.mode = 'wave';
@@ -1719,7 +1723,7 @@ function startWave() {
 // every crate upgrades something you already carry
 function startDrop() {
   if (S.surv) return svDrop();
-  if (S.tut && S.tut < 3) { S.tut = 3; S.tutT = 7; coach('SHOOT A SUPPLY CRATE', 'Each crate is an upgrade. You keep one per drop.'); }
+  if (S.tut && S.tut < 3 && !S.L.prologue) { S.tut = 3; S.tutT = 7; coach('SHOOT A SUPPLY CRATE', 'Each crate is an upgrade. You keep one per drop.'); }
   if (S.L.range) { S.mode = 'gap'; S.gapT = 2.5; S.hp = Math.min(100, S.hp + 15); return; }
   const w = shuffle(['gun'].concat(S.load).filter(k => S.up[k] < capOf(k)));
   const extra = PASS.filter(k => S.up[k] < RPDMAX).concat(S.hp < 100 ? ['rep'] : []); if (!extra.length) extra.push('rep');
@@ -1754,7 +1758,7 @@ const DLOG = {};
 function hurt(dmg, soft, who) {
   DLOG[who || '?'] = +((DLOG[who || '?'] || 0) + dmg).toFixed(1);
   if (phase !== 'play') return;
-  S.hp -= dmg; S.hurt = Math.max(S.hurt, soft ? 0.12 : 0.35); if (!soft) { S.shake = Math.max(S.shake, 4 + dmg * 0.5); sfx('breach'); }
+  S.hp -= dmg; if (S.L.prologue) S.hp = Math.max(S.hp, 38); S.hurt = Math.max(S.hurt, soft ? 0.12 : 0.35); if (!soft) { S.shake = Math.max(S.shake, 4 + dmg * 0.5); sfx('breach'); }
   if (S.hp <= 0) {
     S.hp = 0; phase = 'over'; overT = 0; sfx('over'); explosion(0, 0, 10, 46);
     screenOver();
@@ -2346,7 +2350,7 @@ function hud(dt) {
   const key = [S.surv ? 'sv' : 'c', S.score, S.wave, S.level, Math.ceil(S.hp), F('gun'), F('msl'), F('lsr')].concat(UPK.map(k => S.up[k])).join();
   if (key !== hudKey) {
     hudKey = key;
-    $('score').textContent = 'SCORE ' + S.score; $('wave').textContent = S.surv ? `WAVE ${Math.max(1, S.wave)}` : `${S.L.daily ? 'OP' : S.ev ? 'EVAC' : 'L' + (S.level + 1)} · WAVE ${Math.max(1, S.wave)}/${S.L.waves}`;
+    $('score').textContent = 'SCORE ' + S.score; $('wave').textContent = S.surv ? `WAVE ${Math.max(1, S.wave)}` : `${S.L.daily ? 'OP' : S.ev ? 'EVAC' : 'L' + (S.level + 1)} · WAVE ${Math.max(1, S.wave)}/${S.L.waves}`; if (S.L.prologue) $('wave').textContent = `PROLOGUE ${Math.max(1, S.wave)}/${S.L.waves}`;
     $('hpf').style.width = S.hp + '%'; $('hpf').style.background = S.hp > 60 ? '#6ad36a' : S.hp > 30 ? '#ffc83a' : '#ff4a3a';
     $('chips').innerHTML = (PASS.some(k => S.up[k] > 0) ? `<div class="chip pas" style="--c:#8a8f86">${PASS.filter(k => S.up[k] > 0).map(k => UP[k].label + ' ' + S.up[k]).join(' · ')}</div>` : '') + UPK.filter(k => S.up[k] > 0 && !PASS.includes(k)).map(k => `<div class="chip" style="--c:${UP[k].col}">${UP[k].label}${F(k) && FIN[k] ? ' ★ ' + FIN[k][0] : (FIN[k] ? ' T' + S.mk[k] + ' · Lv' : '') + ' ' + S.up[k]}</div>`).join('');
   }
@@ -2395,7 +2399,7 @@ function screenHome() {
     mk('div', 'stat', `<b>${Math.min(done, total)}/${total}</b><span>LEVELS</span>`, st); mk('div', 'stat', `<b>★ ${earned}/${total * 3}</b><span>STARS</span>`, st); mk('div', 'stat', `<b>${nw}/7</b><span>WEAPONS</span>`, st);
     if (TEST) bt(`CHOOSE A LEVEL<small>ALL ${LEVELS.length} OPEN</small>`, screenLevels, 'btn play', p);
     else if (done >= total) bt('REPLAY<small>CAMPAIGN COMPLETE · IMPROVE YOUR STARS</small>', screenLevels, 'btn play', p);
-    else bt(`${done ? 'CONTINUE' : 'START CAMPAIGN'}<small>LEVEL ${done + 1} · ${LEVELS[done].name}</small>`, () => done === 0 && !SAVE.done.length && !TEST ? startLevel(0, []) : screenArmory(done), 'btn play', p);
+    else bt(`${done ? 'CONTINUE' : 'START CAMPAIGN'}<small>LEVEL ${done + 1} · ${LEVELS[done].name}</small>`, () => done === 0 && !SAVE.done.length && !TEST ? (SAVE.pro ? startLevel(0, []) : startPrologue()) : screenArmory(done), 'btn play', p);
     { const D = dayInfo(), open = dailyOpen();
       const b = bt(!open ? `DAILY OP<small>UNLOCKS AFTER LEVEL 1</small>` : D.done ? `DAILY OP ✓<small>NEXT OP IN ${untilTomorrow()}${D.streak > 1 ? ' · ' + D.streak + '-DAY STREAK' : ''}</small>` : `DAILY OP<small>${D.streak ? D.op.name + ' · ' + WX[D.wx].icon + ' ' + WX[D.wx].name + ' · 4★' : D.op.name + ' · ' + WX[D.wx].icon + ' ' + WX[D.wx].name + ' · 3★'}</small>`, screenDaily, 'btn sec dly' + (open ? '' : ' off') + (open && !D.done ? ' fresh' : ''), p); b.disabled = !open; }
     { const open = done >= APL || TEST, sv = SAVE.sv; const b = bt(open ? `SURVIVAL<small>${sv && sv.wave ? 'BEST: WAVE ' + sv.wave + ' · SCORE ' + sv.score : 'ENDLESS WAVES · DRAFT YOUR TURRET'}</small>` : `SURVIVAL<small>UNLOCKS AFTER LEVEL ${APL}</small>`, startSurvival, 'btn sec surv' + (open ? '' : ' off'), p); b.disabled = !open; }
@@ -2470,12 +2474,13 @@ function screenArmory(i) {
 }
 function startLevel(i, load) {
   SAVE.load = load.slice(); save(); newGame(i, load); phase = 'play'; $('fc').style.display = 'none';
-  S.tut = !TEST && i === 0 && !SAVE.done.length ? 1 : 0; S.tutA = 0; S.tutT = 25; S.tutP = 0;
+  S.tut = !TEST && i === 0 && !SAVE.done.length ? (SAVE.pro ? 2 : 1) : 0; S.tutA = 0; S.tutT = 25; S.tutP = 0;
   $('overlay').classList.add('hide'); $('toasts').textContent = ''; sfx('start'); perf.n = perf.t = 0; drag = null; cgPlay(true);
 }
 const soundBtn = (parent, cls) => bt(AU.on ? 'SOUND ON' : 'SOUND OFF', b => { $('mute').dispatchEvent(new Event('pointerdown')); b.textContent = AU.on ? 'SOUND ON' : 'SOUND OFF'; }, cls || 'btn', parent);
 function winLevel() {
   if (S.L.daily) return dailyWin();
+  if (S.L.prologue) return proEnd();
   if (S.ev && !S.ev.done) { phase = 'cine'; S.ev.ct = 0; S.units.forEach(u => { if (!u.def.crate) u.dead = true; }); cgPlay(false); return; }
   phase = 'won'; const i = S.level, L = S.L, st = S.hp >= 70 ? 3 : S.hp >= 35 ? 2 : 1;
   for (const k of ['gun'].concat(S.load)) SAVE.w[k].l = S.up[k]; PASS.forEach(k => SAVE[k] = S.up[k]);    // levels are kept
@@ -2508,6 +2513,23 @@ function winLevel() {
     if (quick) { const r = mk('div', 'hrow exit nxrow'); bt('CHANGE LOADOUT', () => screenArmory(i + 1), 'btn', r); bt(opts.length ? 'NEXT LEVEL · SKIP BONUS' : 'NEXT LEVEL ›', go, opts.length ? 'btn sec' : 'btn play', r); }
     else bt(last ? 'DONE' : opts.length ? 'SKIP BONUS' : 'CONTINUE', next, opts.length ? 'btn sec exit' : 'btn play exit');
   }, 'panel');
+}
+function startPrologue() {
+  newGame(0, [], PRO); phase = 'play'; $('fc').style.display = 'none'; S.tut = TEST ? 0 : 1; S.tutA = 0; S.tutT = 25; S.tutP = 0;
+  $('overlay').classList.add('hide'); $('toasts').textContent = ''; sfx('start'); perf.n = perf.t = 0; drag = null; cgPlay(true);
+  wxIntro.style.cssText = 'bottom:calc(env(safe-area-inset-bottom) + 150px)'; wxIntro.innerHTML = '<b>PROLOGUE · LAST STAND</b>Every weapon at its final form: missile swarms, a cutting laser, flak walls. Hold the line.'; wxIntro.className = ''; clearTimeout(wxIntro._t); wxIntro._t = setTimeout(() => { wxIntro.className = 'hide'; }, 6500);
+}
+function proEnd(skip) {
+  phase = 'won'; setHum(0); cgPlay(false); coach(); SAVE.pro = 1; save();
+  const fx = document.createElement('div'); fx.id = 'empfx'; fx.innerHTML = '<div>⚡ ENEMY EMP STRIKE<small>ALL WEAPON SYSTEMS OFFLINE</small></div>'; document.body.appendChild(fx);
+  if (!skip) { sfx('bigboom'); setTimeout(() => sfx('freeze'), 250); S.shake = 14; }
+  const sc = S.score;
+  setTimeout(() => { fx.remove(); screen('', [], () => {
+    mk('div', 'ph', '<b>ARSENAL OFFLINE</b><span>PROLOGUE · LAST STAND' + (skip ? '' : ' · SCORE ' + sc) + '</span>');
+    mk('div', 'card newsc evc', '<b>THE EMP FRIED EVERY UPGRADE</b>You are down to one Tier 1 cannon. The enemy is regrouping.');
+    mk('div', 'card newsc', '<b>WIN IT ALL BACK</b>Every level unlocks a new weapon: flak, missiles, laser, airstrikes, EMP, railgun. Stars upgrade them, all the way to their final forms.');
+    bt('START LEVEL 1<small>OUTPOST · REBUILD FROM THE CANNON</small>', () => startLevel(0, []), 'btn play exit');
+  }, 'panel'); }, skip ? 0 : 2300);
 }
 function startDaily() {
   const L = opLevel(dayNow()), ld = dPick && dPickN === L.dnum ? dPick : L.loan.slice(0, 2); newGame(DLI, ld, L); phase = 'play'; $('fc').style.display = 'none'; S.tut = 0;
@@ -2572,10 +2594,11 @@ function pause() {
   if (phase !== 'play') return;
   phase = 'paused'; drag = null; keys.left = keys.right = false; setHum(0);
   screen('', [], () => {
-    mk('div', 'ph', `<b>PAUSED</b><span>${S.surv ? 'SURVIVAL · WAVE ' + Math.max(1, S.wave) : (S.L.daily ? 'DAILY OP' : 'LEVEL ' + (S.level + 1)) + ' · ' + S.L.name + ' · WAVE ' + Math.max(1, S.wave) + ' OF ' + S.L.waves}</span>`);
-    bt('RESUME', resume, 'btn play'); bt(S.surv ? 'RESTART RUN' : 'RESTART LEVEL', () => S.surv ? startSurvival() : S.L.daily ? startDaily() : screenArmory(S.level), 'btn sec');
+    mk('div', 'ph', `<b>PAUSED</b><span>${S.surv ? 'SURVIVAL · WAVE ' + Math.max(1, S.wave) : (S.L.daily ? 'DAILY OP' : S.L.prologue ? 'PROLOGUE' : 'LEVEL ' + (S.level + 1)) + ' · ' + S.L.name + ' · WAVE ' + Math.max(1, S.wave) + ' OF ' + S.L.waves}</span>`);
+    bt('RESUME', resume, 'btn play'); bt(S.surv ? 'RESTART RUN' : 'RESTART LEVEL', () => S.surv ? startSurvival() : S.L.daily ? startDaily() : S.L.prologue ? startPrologue() : screenArmory(S.level), 'btn sec');
+    if (S.L.prologue) bt('SKIP PROLOGUE', () => proEnd(1), 'btn sec');
     const r = mk('div', 'hrow'); soundBtn(r); bt('QUIT TO HOME', screenHome, 'btn', r);
-    mk('p', 'note', 'Upgrades from this attempt are not kept if you restart or quit.').style.textAlign = 'center';
+    if (!S.L.prologue) mk('p', 'note', 'Upgrades from this attempt are not kept if you restart or quit.').style.textAlign = 'center';
   }, 'panel');
 }
 function resume() {
@@ -2618,6 +2641,7 @@ function screenSettings() {
     bt(SAVE.mus !== false ? 'MUSIC ON' : 'MUSIC OFF', b => { SAVE.mus = SAVE.mus === false; save(); b.textContent = SAVE.mus ? 'MUSIC ON' : 'MUSIC OFF'; }, 'btn sec', a);
     mk('div', 'card', '<h4><span>HOW TO PLAY</span></h4><p class="how">' + (MOUSE ? 'Move the mouse to aim, or use A and D. P pauses.' : 'Drag left and right to aim.') + ' The turret fires on its own.<br>Shoot a supply crate between waves to take its upgrade.<br>Pick the two weapons each level recommends, and spend stars on them.</p>');
     const c = mk('div', 'card'); mk('h4', '', '<span>PROGRESS</span>', c);
+    bt('REPLAY PROLOGUE', startPrologue, 'btn sec', c);
     bt('RESET PROGRESS', b => { if (b.dataset.sure) { SAVE = freshSave(); save(); screenHome(); } else { b.dataset.sure = 1; b.textContent = 'TAP AGAIN TO ERASE EVERYTHING'; } }, 'btn sec', c);
     bt('BACK', screenHome, 'btn play exit');
   }, 'panel');
@@ -2692,7 +2716,7 @@ window.__boss = type => { const u = unit(type, 0, 520); S.boss = u; S.queue = []
 window.__G = G; window.__T = T; window.__head = head; window.__cam = cam; window.__camera = camera; window.__S = () => S; window.__sun = sunDisc; window.__spawn = (t, a, r) => unit(t, a, r); window.__unitMat = unitMat; window.__DEF = DEF;
 window.__dlog = () => { const o = Object.assign({}, DLOG); for (const k in DLOG) delete DLOG[k]; return o; };
 window.__dbg = () => ({ t: +S.t.toFixed(2), phase, level: S.level + 1, wave: S.wave + '/' + S.L.waves, hp: Math.round(S.hp), mode: S.mode, units: S.units.length, up: Object.fromEntries(UPK.filter(k => S.up[k]).map(k => [k, S.up[k]])), save: JSON.stringify(SAVE), ov: $('ov-title').textContent });
-window.__surv = () => startSurvival(); window.__daily = (n, w, ld) => { const L = opLevel(n == null ? dayNum() : n); if (w) { L.wx = w; L.pool = opOf(L.dnum).pool.concat(WX[w].more || []); } L.loan = (ld || L.loan).slice(0, 2); newGame(DLI, L.loan, L); phase = 'play'; $('overlay').classList.add('hide'); cgPlay(true); }; window.__dayNum = dayNum; window.__OPS = OPS; window.__WX = WX; window.__screenDaily = () => screenDaily();
+window.__surv = () => startSurvival(); window.__pro = () => startPrologue(); window.__daily = (n, w, ld) => { const L = opLevel(n == null ? dayNum() : n); if (w) { L.wx = w; L.pool = opOf(L.dnum).pool.concat(WX[w].more || []); } L.loan = (ld || L.loan).slice(0, 2); newGame(DLI, L.loan, L); phase = 'play'; $('overlay').classList.add('hide'); cgPlay(true); }; window.__dayNum = dayNum; window.__OPS = OPS; window.__WX = WX; window.__screenDaily = () => screenDaily();
 window.__mus = () => ({ n: MUS.n, mode: MUS.mode, step: MUS.step, state: AU.ctx && AU.ctx.state, g: AU.musG && AU.musG.gain.value }); window.__crates = () => S.units.filter(u => u.def.crate && !u.gone && !u.dead).map(u => u.kind);
 window.__take = i => { const c = S.units.filter(u => u.def.crate && !u.gone && !u.dead); if (S.mode === 'drop' && c[i]) { takeCrate(c[i]); return true; } return false; };
 window.__win = hp => { if (hp != null) S.hp = hp; winLevel(); }; window.__lose = () => { phase = 'over'; screenOver(); };
