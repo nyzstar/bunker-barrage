@@ -96,6 +96,48 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #odbanner.go{animation:odb 1.3s ease-out forwards}@keyframes odb{0%{opacity:0;transform:scale(2.2);letter-spacing:.5em}15%{opacity:1;transform:scale(1);letter-spacing:.14em}70%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.12)}}
 #zapfx{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 20%,rgba(190,220,255,.35),rgba(80,130,255,.12) 60%,rgba(40,70,200,.2))}
 button.wcard{color:#f4ecd8;text-shadow:none;text-align:left;font:inherit;width:100%}button.wcard .n{color:#fff}button.wcard .t{color:#ece2c8;opacity:.9}.wcard.on{background:rgba(66,50,20,.97)}button.wcard.pick.off{opacity:1;filter:none;background:rgba(30,28,22,.94);border-color:rgba(255,255,255,.22)}button.wcard.pick.off .n{color:#e8e2d4}button.wcard.pick.off .t{color:#bdb6a6}
+#overlay.panel.chestp{background:radial-gradient(ellipse 80% 55% at 50% 30%,rgba(70,52,18,.94),rgba(14,12,8,.97) 70%);justify-content:flex-start}
+#overlay.panel.chestp #ov-body{margin:auto 0}
+.wc{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.wc-top{text-align:center}.wc-t{font:900 34px/1 system-ui,sans-serif;letter-spacing:.06em;background:linear-gradient(180deg,#fff3c0,#ffc94a 55%,#d98a12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #5a3a06) drop-shadow(0 0 18px rgba(255,180,60,.35))}
+.wc-s{margin-top:7px;font:800 11px/1 system-ui,sans-serif;letter-spacing:.16em;color:#e8dcc0}.wc-s b{color:#ff9a4a;margin-left:6px}
+.wc-stage{position:relative;width:230px;height:196px;margin:2px auto 0}
+.wc-stage svg.wc-chest{position:relative;width:100%;height:100%;overflow:visible;z-index:2}
+.wc-rays{position:absolute;inset:-70px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.28) 0 7deg,rgba(255,214,120,0) 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);opacity:0;animation:wcspin 16s linear infinite;transition:opacity .5s}
+.wc-glow{position:absolute;left:50%;top:52%;width:240px;height:150px;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(255,200,90,.42),rgba(255,160,40,0) 65%);opacity:0;transition:opacity .5s}
+.wc-stage.ready .wc-rays{opacity:.6}.wc-stage.ready .wc-glow{opacity:.8}.wc-stage.ready svg.wc-chest{animation:wcbob 2.6s ease-in-out infinite}
+.wc-stage.done svg.wc-chest{filter:saturate(.35) brightness(.62)}.wc-stage.done .wc-lid{transform:translateY(-8px) rotate(-6deg)}
+.wc-lid{transform-box:fill-box;transform-origin:90% 100%;transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
+.wc-inner{opacity:0;transition:opacity .3s}
+.wc-stage.opening svg.wc-chest{animation:wcshake .5s linear}
+.wc-stage.open .wc-lid{transform:translate(-6px,-38px) rotate(-24deg)}.wc-stage.open .wc-inner{opacity:1}.wc-stage.open .wc-rays{opacity:1;animation-duration:5s}.wc-stage.open .wc-glow{opacity:1}
+.wc-burst{position:absolute;left:50%;top:48%;z-index:3;pointer-events:none}.wc-burst span{position:absolute;width:9px;height:9px;border-radius:50%;background:#ffd36a;box-shadow:0 0 10px #ffb030;animation:wcb .9s ease-out forwards}.wc-burst span.w{background:#fff;width:6px;height:6px}
+@keyframes wcb{0%{transform:translate(0,0) scale(1.2);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+@keyframes wcspin{to{transform:rotate(360deg)}}@keyframes wcbob{50%{transform:translateY(-7px)}}
+@keyframes wcshake{0%,100%{transform:none}15%{transform:rotate(-4deg) translateX(-4px)}30%{transform:rotate(4deg) translateX(4px)}45%{transform:rotate(-5deg) translateY(-3px)}60%{transform:rotate(5deg) translateY(-5px)}80%{transform:rotate(-2deg) translateY(-8px) scale(1.04)}}
+.wc-rew{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}.wc-cap{width:100%;text-align:center;font:800 10px/1 system-ui,sans-serif;letter-spacing:.2em;color:#bfb49a;margin-bottom:-2px}
+.wc-tile{width:118px;padding:10px 6px 9px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(60,52,34,.96),rgba(30,26,18,.96));border:1.5px solid rgba(255,220,140,.35);box-shadow:0 6px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);animation:wcpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.wc-tile i{display:block;width:46px;height:46px;margin:0 auto 4px;filter:drop-shadow(0 0 10px rgba(255,200,80,.35))}.wc-tile i svg{width:100%;height:100%}
+.wc-tile b{display:block;font:900 22px/1.05 system-ui,sans-serif;color:#fff4d4}.wc-tile small{display:block;margin-top:3px;font:800 9.5px/1.2 system-ui,sans-serif;letter-spacing:.1em;color:#d8ccb0}
+.wc-tile.cell{border-color:rgba(127,192,255,.55)}.wc-tile.cell i{filter:drop-shadow(0 0 10px rgba(90,170,255,.5))}.wc-tile.boost{border-color:rgba(143,240,212,.5)}.wc-tile.pass{border-color:rgba(255,150,90,.55)}.wc-tile.skin{border-color:rgba(255,210,110,.7)}
+@keyframes wcpop{0%{transform:scale(.3) translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+.wc-msg{max-width:340px;text-align:center;font:600 13px/1.45 system-ui,sans-serif;color:#efe6d0}.wc-msg b{color:#ffd27a}
+.btn.wc-open{width:100%;max-width:340px;padding:15px 10px;font-size:17px;letter-spacing:.12em;color:#3a2404;border:0;border-radius:14px;background:linear-gradient(180deg,#ffe59a,#ffbe3a 55%,#e8901a);box-shadow:0 5px 0 #8a5408,0 10px 24px rgba(255,170,40,.35);animation:wcglow 1.6s ease-in-out infinite}
+@keyframes wcglow{50%{box-shadow:0 5px 0 #8a5408,0 10px 34px rgba(255,190,60,.6)}}
+.wc-track{position:relative;display:grid;grid-template-columns:repeat(7,1fr);width:100%;max-width:400px;margin-top:6px}
+.wc-line{position:absolute;left:7%;right:7%;top:19px;height:4px;border-radius:2px;background:rgba(255,255,255,.12)}.wc-line b{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#ffb83a,#ffe08a)}
+.wc-node{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wc-dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#24211a;border:2px solid rgba(255,255,255,.2);box-sizing:border-box}.wc-dot svg{width:24px;height:24px}
+.wc-node b{font:800 9px/1 system-ui,sans-serif;letter-spacing:.08em;color:#a89e88}.wc-node small{font:700 9.5px/1 system-ui,sans-serif;color:#cfc4aa}
+.wc-node.got .wc-dot{background:linear-gradient(180deg,#ffe08a,#e8a020);border-color:#ffe9b0}.wc-node.got b{color:#ffd27a}
+.wc-node.cur .wc-dot{border-color:#ffd27a;box-shadow:0 0 0 3px rgba(255,210,122,.25),0 0 16px rgba(255,200,90,.55);animation:wcbob 1.8s ease-in-out infinite}.wc-node.cur b{color:#fff}
+.wc-node.big .wc-dot{width:46px;height:46px;margin-top:-4px;border-color:#ff9a4a;background:radial-gradient(circle,#4a2e14,#24170c)}.wc-node.big .wc-dot svg{width:30px;height:30px}.wc-node.big.got .wc-dot{background:linear-gradient(180deg,#ffe08a,#e8a020)}
+.wc-cd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 18px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1)}.wc-cd small{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.2em;color:#bfb49a}.wc-cd b{font:900 24px/1 ui-monospace,Menlo,monospace;color:#fff;letter-spacing:.06em}.wc-cd span{font:600 11.5px/1.2 system-ui,sans-serif;color:#e8dcc0}
+.wc-warn{margin:0;max-width:330px;text-align:center;font:500 11.5px/1.4 system-ui,sans-serif;color:#b8ad96}
+.wc-inv{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;max-width:400px}.wc-inv>small{width:100%;text-align:center;font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.2em;color:#bfb49a;margin-bottom:2px}
+.wc-chip{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:20px;background:rgba(40,36,26,.92);border:1px solid rgba(255,255,255,.15);font:800 10.5px/1 system-ui,sans-serif;letter-spacing:.05em;color:#efe6d0}.wc-chip i{width:20px;height:20px}.wc-chip i svg{width:100%;height:100%}.wc-chip b{color:#ffd27a;margin-left:2px}
+.btn.wc-home{width:100%;max-width:340px}.btn.wc-back{width:auto!important;min-width:0;flex:none;position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:9;padding:8px 14px;font-size:12px;letter-spacing:.1em}
+@media (max-height:700px){.wc-stage{width:180px;height:154px}.wc-t{font-size:28px}}
 #pw{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 108px);z-index:5;display:none;flex-direction:column;gap:10px}
 .pwb{position:relative;width:62px;height:62px;border-radius:50%;border:0;padding:0;color:#fff;cursor:pointer;touch-action:manipulation;background:conic-gradient(var(--c) var(--p),rgba(255,255,255,.14) 0);box-shadow:0 2px 10px rgba(0,0,0,.45)}
 .pwb::before{content:'';position:absolute;inset:4px;border-radius:50%;background:rgba(14,16,14,.82)}
@@ -1361,7 +1403,7 @@ const fmtLeft = ms => { const h = Math.floor(ms / 36e5), m = Math.floor(ms / 6e4
 const labOpen = () => SAVE.done.length >= 1 || TEST;
 const labOpts = () => ['gun'].concat(unlockedW()).filter(k => MODS[k] && !(SAVE.mods || {})[k]);
 const labState = () => { const r = SAVE.lab; if (!r) return { idle: 1 }; const left = r.end - Date.now(); return left <= 0 ? { ready: 1, k: r.k } : { k: r.k, left }; };
-// daily supply crate: one a day, the reward grows with the streak, day 7 is a Final Form Pass
+// daily War Chest: one a day, the reward grows with the streak, day 7 is a Final Form Pass
 const CRR = [{ s: 1, it: 'cell' }, { s: 1, it: 'boost' }, { s: 2, it: 'pass' }, { s: 1, it: 'cell', n: 2 }, { s: 2, it: 'boost' }, { s: 2, it: 'pass' }, { s: 3, it: 'skin' }];
 const ITEM = { cell: { icon: '⚡', name: 'POWER CELL', desc: 'Your next level starts with both powers fully charged.' }, boost: { icon: '🔬', name: 'LAB BOOST', desc: 'Cuts 4 hours off Field Lab research.' }, pass: { icon: '★', name: 'FINAL FORM PASS', desc: 'Run one weapon at its final form for a whole level.' }, skin: { icon: '🎨', name: 'TURRET SKIN', desc: 'A new look for your bunker, kept for good.' } };
 const SKINS = [{ id: 'camo', name: 'DESERT CAMO', c: ['#b49a64', '#8a6e42', '#d2bc88'], d: 0x5a4a30 }, { id: 'arctic', name: 'ARCTIC', c: ['#e8edf0', '#b9c4cc', '#8c99a3'], d: 0x56606a }, { id: 'night', name: 'NIGHT OPS', c: ['#2c3036', '#3d434b', '#1c1f24'], d: 0x15171a }, { id: 'gold', name: 'GOLD VETERAN', c: ['#d8ac44', '#b8892a', '#f0cc6a'], d: 0x5a4210, metal: 1 }];
@@ -2516,7 +2558,7 @@ function showOverlay(title, lines, cta) {
 
 // ---------- input ----------
 const body = $('ov-body');
-function screen(title, lines, build, cls) { cgPlay(false); showOverlay(title, lines, ''); $('overlay').classList.remove('home', 'levels', 'armory', 'panel'); coach(); $('fc').style.display = 'none'; document.querySelectorAll('.hint').forEach(e => e.remove()); if (phase !== 'paused') { crateLabels.forEach(l => l.visible = false); if (phase === 'menu' && S) { S.shake = S.hurt = S.flash = 0; S.units = S.units.filter(u => !u.def.crate); }; } if (cls) $('overlay').classList.add(cls); $('overlay').scrollTop = 0; body.textContent = ''; if (build) build(); }
+function screen(title, lines, build, cls) { cgPlay(false); showOverlay(title, lines, ''); $('overlay').classList.remove('home', 'levels', 'armory', 'panel', 'chestp'); coach(); $('fc').style.display = 'none'; document.querySelectorAll('.hint').forEach(e => e.remove()); if (phase !== 'paused') { crateLabels.forEach(l => l.visible = false); if (phase === 'menu' && S) { S.shake = S.hurt = S.flash = 0; S.units = S.units.filter(u => !u.def.crate); }; } if (cls) $('overlay').classList.add(...cls.split(' ')); $('overlay').scrollTop = 0; body.textContent = ''; if (build) build(); }
 const coachEl = document.createElement('div'); coachEl.id = 'coach'; coachEl.className = 'hide'; document.body.appendChild(coachEl);
 function coach(title, sub, hand) { if (!title) { coachEl.className = 'hide'; return; } coachEl.innerHTML = `${title}<small>${sub || ''}</small>${hand ? '<div class="hand"></div>' : ''}`; coachEl.className = ''; }
 const mk = (tag, cls, html, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; (parent || body).appendChild(e); return e; };
@@ -2545,7 +2587,7 @@ function screenHome() {
     { const D = dayInfo(), open = dailyOpen();
       const b = bt(!open ? `DAILY OP<small>UNLOCKS AFTER LEVEL 1</small>` : D.done ? `DAILY OP ✓<small>NEXT OP IN ${untilTomorrow()}${D.streak > 1 ? ' · ' + D.streak + '-DAY STREAK' : ''}</small>` : `DAILY OP<small>${D.streak ? D.op.name + ' · ' + WX[D.wx].icon + ' ' + WX[D.wx].name + ' · 4★' : D.op.name + ' · ' + WX[D.wx].icon + ' ' + WX[D.wx].name + ' · 3★'}</small>`, screenDaily, 'btn sec dly' + (open ? '' : ' off') + (open && !D.done ? ' fresh' : ''), p); b.disabled = !open; }
     if (crateOpen() || labOpen()) { const r2 = mk('div', 'hrow base2', '', p);
-      if (crateOpen()) { const ci = crateInfo(); bt(ci.ready ? `SUPPLY CRATE<small>READY · ${crShort(CRR[ci.idx])}</small>` : `SUPPLY CRATE<small>NEXT IN ${untilTomorrow()}</small>`, screenCrate, 'btn sec crb' + (ci.ready ? ' fresh' : ''), r2); }
+      if (crateOpen()) { const ci = crateInfo(); bt(ci.ready ? `WAR CHEST<small>READY · ${crShort(CRR[ci.idx])}</small>` : `WAR CHEST<small>NEXT IN ${untilTomorrow()}</small>`, () => screenCrate(), 'btn sec crb' + (ci.ready ? ' fresh' : ''), r2); }
       if (labOpen()) { const ls = labState(); bt(ls.ready ? 'FIELD LAB<small>READY · INSTALL</small>' : ls.idle ? `FIELD LAB<small>${labOpts().length ? 'IDLE · START RESEARCH' : 'ALL MODS INSTALLED'}</small>` : `FIELD LAB<small>${fmtLeft(ls.left)} LEFT</small>`, () => screenLab(), 'btn sec labb' + (ls.ready || (ls.idle && labOpts().length) ? ' fresh' : ''), r2); }
     }
     { const open = done >= APL || TEST, sv = SAVE.sv; const b = bt(open ? `SURVIVAL<small>${sv && sv.wave ? 'BEST: WAVE ' + sv.wave + ' · SCORE ' + sv.score : 'ENDLESS WAVES · DRAFT YOUR TURRET'}</small>` : `SURVIVAL<small>UNLOCKS AFTER LEVEL ${APL}</small>`, startSurvival, 'btn sec surv' + (open ? '' : ' off'), p); b.disabled = !open; }
@@ -2641,7 +2683,7 @@ function boltChain(pts) {
 function waitCard(parent) {
   const L = [], ls = labState(), ci = crateInfo(), D = dayInfo();
   if (labOpen()) { if (ls.ready) L.push(`<b>Field Lab</b> · ${MODS[ls.k].name} is ready to install`); else if (!ls.idle) L.push(`<b>Field Lab</b> · ${MODS[ls.k].name} ready in ${fmtLeft(ls.left)}`); else if (labOpts().length) L.push('<b>Field Lab</b> · idle, start an overnight research'); }
-  if (crateOpen()) L.push(ci.ready ? `<b>Supply crate</b> · today's ${crTxt(CRR[ci.idx]).toLowerCase()} is waiting` : `<b>Supply crate</b> · day ${ci.next + 1} brings ${crTxt(CRR[ci.next]).toLowerCase()}, in ${untilTomorrow()}`);
+  if (crateOpen()) L.push(ci.ready ? `<b>War chest</b> · today's ${crTxt(CRR[ci.idx]).toLowerCase()} is waiting` : `<b>War chest</b> · day ${ci.next + 1} brings ${crTxt(CRR[ci.next]).toLowerCase()}, in ${untilTomorrow()}`);
   if (dailyOpen()) L.push(D.done ? `<b>Tomorrow's op</b> · ${D.next.name} · ${WX[D.nwx].icon} ${WX[D.nwx].name}` : `<b>Today's op</b> · ${D.op.name} · ${WX[D.wx].icon} ${WX[D.wx].name}`);
   if (!L.length) return; const c = mk('div', 'card waitc', '', parent); mk('h4', '', '<span>WAITING FOR YOU</span>', c); mk('p', '', L.join('<br>'), c);
 }
@@ -2678,28 +2720,70 @@ function screenLab(back) {
   }, 'panel'); $('overlay').scrollTop = sy; };
   draw();
 }
-function nextSkinTxt() { const sk = SKINS.find(k => !(SAVE.skins || []).includes(k.id)); return sk ? `A full week's streak unlocks the <b>${sk.name}</b> turret skin.` : 'You own every skin, so this crate pays extra stars.'; }
-function screenCrate() {
-  phase = 'menu';
-  const draw = got => screen('', [], () => {
-    const ci = crateInfo(), cur = ci.ready ? ci.idx : ci.next, done = ci.ready ? ci.idx : ci.idx + 1;
-    mk('div', 'ph', `<b>SUPPLY CRATE</b><span>${ci.ready ? 'DAY ' + (ci.idx + 1) + ' OF 7' : 'CLAIMED TODAY'}</span>`);
-    const tr = mk('div', 'crtrack'); CRR.forEach((r, q) => mk('div', 'crd' + (q < done ? ' got' : '') + (q === cur ? ' cur' : '') + (r.it === 'skin' ? ' pz' : ''), `<b>DAY ${q + 1}</b><span>${ITEM[r.it].icon}${r.n > 1 ? '×' + r.n : ''}</span>${r.s}★`, tr));
-    if (ci.ready) { const r = CRR[ci.idx], it = ITEM[r.it]; mk('div', 'card crnow', `<h4><span>TODAY</span><i>${r.s}★</i></h4><p><b>${it.icon} ${r.n > 1 ? r.n + ' × ' : ''}${it.name}</b> ${r.it === 'skin' ? nextSkinTxt() : it.desc}</p>`); }
-    { const inv = [['cell', SAVE.cell], ['boost', SAVE.boost], ['pass', SAVE.pass]].filter(x => x[1] > 0); if (inv.length) mk('p', 'note', 'You have: ' + inv.map(x => `${ITEM[x[0]].icon} ${x[1]} × ${ITEM[x[0]].name.toLowerCase()}`).join(' · ')).style.textAlign = 'center'; }
-    if (got) mk('div', 'card newsc', got);
-    if (ci.ready) bt(`OPEN CRATE<small>${crTxt(CRR[ci.idx])}</small>`, () => {
-      const r = CRR[ci.idx], c = SAVE.cr || {}, n = r.n || 1; SAVE.cr = { day: ci.n, i: (c.day === ci.n - 1 ? c.i || 0 : 0) + 1 }; SAVE.bonus = (SAVE.bonus || 0) + r.s; let msg = `<b>+${r.s}★</b>`;
-      if (r.it === 'cell') { SAVE.cell = (SAVE.cell || 0) + n; msg += `and ${n > 1 ? n + ' power cells' : 'a power cell'}: ${n > 1 ? 'your next levels start' : 'your next level starts'} with both powers fully charged.`; }
-      else if (r.it === 'boost') { if (SAVE.lab && SAVE.lab.end > Date.now()) { SAVE.lab.end -= 4 * 36e5; msg += 'and a lab boost: your research is 4 hours closer.'; } else { SAVE.boost = (SAVE.boost || 0) + 1; msg += 'and a lab boost, saved for your next research.'; } }
-      else if (r.it === 'pass') { SAVE.pass = (SAVE.pass || 0) + 1; msg += 'and a Final Form Pass: on the loadout screen, pick one weapon to run at its final form for a whole level.'; }
-      else { const sk = SKINS.find(k => !(SAVE.skins || []).includes(k.id)); if (sk) { SAVE.skins = (SAVE.skins || []).concat(sk.id); SAVE.skin = sk.id; applySkin(); msg += `and the <b>${sk.name}</b> turret skin, equipped. Change it in Settings.`; } else { SAVE.bonus += 3; msg = `<b>+${r.s + 3}★</b>You own every skin, so you get extra stars.`; } }
-      save(); sfx('evo'); draw(msg); }, 'btn play');
-    else mk('p', 'note', `Next crate in <b>${untilTomorrow()}</b>: day ${ci.next + 1}, ${crTxt(CRR[ci.next]).toLowerCase()}. Miss a day and the streak goes back to day 1.`).style.textAlign = 'center';
-    if (TEST) bt('TEST: NEXT DAY', () => { SAVE.cr = { day: ci.n - 1, i: (SAVE.cr || {}).i || 0 }; draw(); }, 'btn small');
-    bt('‹ HOME', screenHome, 'btn sec exit');
-  }, 'panel');
-  draw();
+function nextSkinTxt() { const sk = SKINS.find(k => !(SAVE.skins || []).includes(k.id)); return sk ? `A full 7-day War Chest streak unlocks the <b>${sk.name}</b> turret skin.` : 'You own every skin, so this crate pays extra stars.'; }
+const ICO = {
+  star: '<svg viewBox="0 0 48 48"><defs><linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".55" stop-color="#ffc63a"/><stop offset="1" stop-color="#d98a12"/></linearGradient></defs><path d="M24 4l5.9 12.6 13.8 1.6-10.2 9.4 2.8 13.6L24 34.4 11.7 41.2l2.8-13.6L4.3 18.2l13.8-1.6z" fill="url(#gS)" stroke="#8a5408" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 9l4.3 9.2 7.6.9" fill="none" stroke="#fffbe0" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>',
+  cell: '<svg viewBox="0 0 48 48"><defs><linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#2f7fe0"/></linearGradient></defs><rect x="11" y="9" width="26" height="34" rx="5" fill="#1b2a3c" stroke="#7fc0ff" stroke-width="2"/><rect x="19" y="4" width="10" height="6" rx="1.5" fill="#7fc0ff"/><path d="M27 14l-9 13h6l-3 11 10-15h-6z" fill="url(#gC)" stroke="#e8f6ff" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  boost: '<svg viewBox="0 0 48 48"><defs><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8fff0"/><stop offset="1" stop-color="#19b98f"/></linearGradient></defs><path d="M19 5h10M20.5 5v13L10 37a4 4 0 0 0 3.5 6h21a4 4 0 0 0 3.5-6L27.5 18V5" fill="#16302a" stroke="#8ff0d4" stroke-width="2.2" stroke-linejoin="round"/><path d="M14.5 32h19L37 38a2.5 2.5 0 0 1-2.2 3.5H13.2A2.5 2.5 0 0 1 11 38z" fill="url(#gB)"/><circle cx="21" cy="28" r="2" fill="#b8fff0"/><circle cx="27" cy="24" r="1.4" fill="#b8fff0"/><circle cx="24" cy="35" r="1.6" fill="#e8fff8"/></svg>',
+  pass: '<svg viewBox="0 0 48 48"><defs><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0a0"/><stop offset="1" stop-color="#e2561e"/></linearGradient></defs><path d="M24 3l17 9.5v19L24 45 7 31.5v-19z" fill="url(#gP)" stroke="#7a2a08" stroke-width="2" stroke-linejoin="round"/><path d="M24 13l3.3 7 7.7.9-5.7 5.2 1.6 7.6L24 30l-6.9 3.7 1.6-7.6-5.7-5.2 7.7-.9z" fill="#fff4dc"/></svg>',
+  skin: '<svg viewBox="0 0 48 48"><defs><linearGradient id="gK" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#e0a830"/><stop offset="1" stop-color="#8a5a10"/></linearGradient></defs><path d="M8 34h32l-3-9H11z" fill="#3a3a30" stroke="#d8b860" stroke-width="1.5"/><path d="M13 25l3-9h16l3 9z" fill="url(#gK)" stroke="#6a4a10" stroke-width="1.5" stroke-linejoin="round"/><rect x="22" y="5" width="4" height="13" rx="1.5" fill="url(#gK)" stroke="#6a4a10" stroke-width="1.2"/><path d="M6 38h36" stroke="#d8b860" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+const CHEST_SVG = `<svg class="wc-chest" viewBox="0 0 220 190"><defs>
+  <linearGradient id="cB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8a5e"/><stop offset="1" stop-color="#4a5436"/></linearGradient>
+  <linearGradient id="cL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93a06c"/><stop offset="1" stop-color="#5f6b44"/></linearGradient>
+  <linearGradient id="cM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dcd4"/><stop offset="1" stop-color="#7c8078"/></linearGradient>
+  <linearGradient id="cG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#c98a1a"/></linearGradient>
+  <radialGradient id="cI" cx=".5" cy=".9" r=".8"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#ffc64a"/><stop offset="1" stop-color="#ff8a10" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="110" cy="178" rx="86" ry="9" fill="#000" opacity=".35"/>
+  <g class="wc-inner"><ellipse cx="110" cy="92" rx="84" ry="30" fill="url(#cI)"/></g>
+  <g class="wc-body"><rect x="24" y="86" width="172" height="86" rx="8" fill="url(#cB)" stroke="#2c3220" stroke-width="3"/>
+    <rect x="24" y="86" width="172" height="12" fill="#3c4428" opacity=".6"/>
+    <rect x="44" y="86" width="14" height="86" fill="url(#cM)" stroke="#3a3c36" stroke-width="1.5"/><rect x="162" y="86" width="14" height="86" fill="url(#cM)" stroke="#3a3c36" stroke-width="1.5"/>
+    <path d="M110 112l6 12.5 13.8 1.6-10.2 9.4 2.8 13.6L110 142.4l-12.4 6.7 2.8-13.6-10.2-9.4 13.8-1.6z" fill="none" stroke="#c8d0a8" stroke-width="2.4" stroke-dasharray="5 3" opacity=".55"/>
+    <circle cx="51" cy="160" r="2.4" fill="#2c2e28"/><circle cx="169" cy="160" r="2.4" fill="#2c2e28"/><circle cx="51" cy="100" r="2.4" fill="#2c2e28"/><circle cx="169" cy="100" r="2.4" fill="#2c2e28"/></g>
+  <g class="wc-lid"><path d="M20 88 Q20 44 110 40 Q200 44 200 88 Z" fill="url(#cL)" stroke="#2c3220" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M42 86 Q44 52 52 48 L62 47 Q55 56 56 86Z" fill="url(#cM)" stroke="#3a3c36" stroke-width="1.5"/><path d="M178 86 Q176 52 168 48 L158 47 Q165 56 164 86Z" fill="url(#cM)" stroke="#3a3c36" stroke-width="1.5"/>
+    <path d="M40 60 Q110 46 180 60" fill="none" stroke="#c4cf9a" stroke-width="2" opacity=".45"/>
+    <rect x="96" y="74" width="28" height="30" rx="5" fill="url(#cG)" stroke="#6a4a08" stroke-width="2.4"/><circle cx="110" cy="86" r="4" fill="#5a3a06"/><rect x="108.5" y="87" width="3" height="9" rx="1" fill="#5a3a06"/></g>
+</svg>`;
+function midnightLeft() { const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); return m - n; }
+const hms = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map(v => String(v).padStart(2, '0')).join(':'); };
+function screenCrate(reveal) {
+  phase = 'menu'; if (!reveal || !reveal.r) reveal = null;
+  screen('', [], () => {
+    const ci = crateInfo(), cur = ci.ready ? ci.idx : ci.next, done = ci.ready ? ci.idx : ci.idx + 1, streak = ci.ready ? ci.streak : ci.streak;
+    const w = mk('div', 'wc');
+    bt('‹ HOME', screenHome, 'btn wc-back', w);
+    mk('div', 'wc-top', `<div class="wc-t">WAR CHEST</div><div class="wc-s">${ci.ready ? 'DAY ' + (ci.idx + 1) + ' OF 7 · READY' : 'OPENED TODAY'}${streak > 0 ? ` <b>🔥 ${streak}-DAY STREAK</b>` : ''}</div>`, w);
+    const st = mk('div', 'wc-stage ' + (reveal ? 'open' : ci.ready ? 'ready' : 'done'), '<div class="wc-rays"></div><div class="wc-glow"></div>' + CHEST_SVG + '<div class="wc-burst"></div>', w);
+    const rw = mk('div', 'wc-rew', '', w);
+    const tile = (ic, big, small, cls, d) => mk('div', 'wc-tile ' + (cls || ''), `<i>${ICO[ic]}</i><b>${big}</b><small>${small}</small>`, rw).style.animationDelay = (d || 0) + 's';
+    const showR = (r, d0) => { tile('star', '+' + r.s, 'STARS', 'gold', d0); tile(r.it, (r.n > 1 ? '×' + r.n : '×1'), ITEM[r.it].name, r.it, d0 + 0.12); };
+    if (reveal) { showR(reveal.r, 0.05); mk('div', 'wc-msg', reveal.msg, w); }
+    else if (ci.ready) { mk('div', 'wc-cap', 'INSIDE TODAY', rw); showR(CRR[ci.idx], 0); }
+    if (ci.ready && !reveal) bt(`OPEN WAR CHEST`, b => {
+      b.disabled = true; st.classList.add('opening'); sfx('swap');
+      setTimeout(() => { st.classList.remove('opening'); st.classList.add('open'); sfx('evo'); const bu = st.querySelector('.wc-burst'); for (let i = 0; i < 26; i++) { const sp = document.createElement('span'), a = Math.random() * 6.28, d = 90 + Math.random() * 110; sp.style.setProperty('--x', Math.cos(a) * d + 'px'); sp.style.setProperty('--y', Math.sin(a) * d * 0.8 - 40 + 'px'); sp.style.animationDelay = Math.random() * 0.12 + 's'; if (i % 3 === 0) sp.className = 'w'; bu.appendChild(sp); } }, 520);
+      setTimeout(() => {
+        const r = CRR[ci.idx], c = SAVE.cr || {}, n = r.n || 1; SAVE.cr = { day: ci.n, i: (c.day === ci.n - 1 ? c.i || 0 : 0) + 1 }; SAVE.bonus = (SAVE.bonus || 0) + r.s; let msg;
+        if (r.it === 'cell') { SAVE.cell = (SAVE.cell || 0) + n; msg = `${n > 1 ? 'Your next ' + n + ' battles start' : 'Your next battle starts'} with both powers fully charged.`; }
+        else if (r.it === 'boost') { if (SAVE.lab && SAVE.lab.end > Date.now()) { SAVE.lab.end -= 4 * 36e5; msg = 'Your Field Lab research is now 4 hours closer.'; } else { SAVE.boost = (SAVE.boost || 0) + 1; msg = 'Saved: your next Field Lab research takes 4 hours instead of 8.'; } }
+        else if (r.it === 'pass') { SAVE.pass = (SAVE.pass || 0) + 1; msg = 'On the loadout screen, pick one weapon to run at its final form for a whole level.'; }
+        else { const sk = SKINS.find(k => !(SAVE.skins || []).includes(k.id)); if (sk) { SAVE.skins = (SAVE.skins || []).concat(sk.id); SAVE.skin = sk.id; applySkin(); msg = `New turret skin: <b>${sk.name}</b>. It's on your bunker now; change it any time in Settings.`; } else { SAVE.bonus += 3; msg = 'You own every skin, so the chest paid 3 extra stars.'; } }
+        save(); screenCrate({ r, msg });
+      }, 1150);
+    }, 'btn wc-open', w);
+    // the 7-day path
+    const tr = mk('div', 'wc-track', `<div class="wc-line"><b style="width:${Math.min(100, (Math.max(0, done - 1) + (ci.ready ? 0 : 0)) / 6 * 100)}%"></b></div>`, w);
+    CRR.forEach((r, q) => mk('div', 'wc-node' + (q < done ? ' got' : '') + (q === cur ? ' cur' : '') + (r.it === 'skin' ? ' big' : ''),
+      `<div class="wc-dot">${q < done ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1d1a12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ICO[r.it]}</div><b>DAY ${q + 1}</b><small>${r.s}★${r.n > 1 ? ' · ×' + r.n : ''}</small>`, tr));
+    if (!ci.ready || reveal) { const cd = mk('div', 'wc-cd', `<small>NEXT CHEST IN</small><b>${hms(midnightLeft())}</b><span>Day ${ci.next + 1}: ${crTxt(CRR[ci.next]).toLowerCase()}</span>`, w);
+      const iv = setInterval(() => { if (!cd.isConnected) return clearInterval(iv); cd.querySelector('b').textContent = hms(midnightLeft()); }, 1000);
+      mk('p', 'wc-warn', 'Open a chest every day to keep the streak. Miss a day and it starts again from day 1.', w); }
+    { const inv = [['cell', SAVE.cell], ['boost', SAVE.boost], ['pass', SAVE.pass]].filter(x => x[1] > 0); if (inv.length) { const iv = mk('div', 'wc-inv', '<small>YOUR ITEMS</small>', w); inv.forEach(x => mk('div', 'wc-chip', `<i>${ICO[x[0]]}</i>${ITEM[x[0]].name}<b>×${x[1]}</b>`, iv)); } }
+    if (TEST) bt('TEST: NEXT DAY', () => { SAVE.cr = { day: ci.n - 1, i: (SAVE.cr || {}).i || 0 }; screenCrate(); }, 'btn small', w);
+    bt('‹ HOME', screenHome, 'btn sec wc-home', w);
+  }, 'panel chestp');
 }
 function screenLevels() {
   phase = 'menu'; const next = SAVE.done.length, AC = ['#e0b060', '#6f8fd0', '#b8c4cc'];
@@ -2809,7 +2893,7 @@ function winLevel() {
     if (act) mk('div', 'card newsc', `<b>${act.toUpperCase()}</b>Tougher enemies, and your new weapons start to matter.`);
     if (fin) mk('div', 'card newsc evc', `<b>☢ FINALE UNLOCKED · EVACUATION</b>They have launched an ICBM. Get the bunker out of the blast zone.`);
     if (dnew) mk('div', 'card newsc dly', `<b>DAILY OP UNLOCKED</b>A new mission every day, on the home screen. Clear it for up to 3★, and keep a streak going for a bonus.`);
-    if (last) mk('div', 'card newsc', '<b>EVERYONE GOT OUT</b>You beat the campaign. Keep going: a new daily op and supply crate every day, Field Lab mods to research, and survival mode never ends.');
+    if (last) mk('div', 'card newsc', '<b>EVERYONE GOT OUT</b>You beat the campaign. Keep going: a new daily op and war chest every day, Field Lab mods to research, and survival mode never ends.');
     labCard(winBack, null);
     if (quick) { const N = LEVELS[i + 1], ld = ['gun'].concat(recLoad(i + 1)).map(k => UP[k].label).join(' + ');
       mk('div', 'card nextc', `<h4><span>NEXT · LEVEL ${i + 2} · ${N.name}</span></h4><p>${N.intro}</p><p class="ld">Loadout: <b>${ld}</b></p>`); }
@@ -2837,7 +2921,7 @@ function proEnd(skip) {
     mk('div', 'ph', '<b>ARSENAL OFFLINE</b><span>PROLOGUE · LAST STAND' + (skip ? '' : ' · SCORE ' + sc) + '</span>');
     mk('div', 'card newsc evc', '<b>THE EMP FRIED EVERY UPGRADE</b>You are down to one Tier 1 cannon. The enemy is regrouping.');
     mk('div', 'card newsc', '<b>WIN IT ALL BACK</b>Every level unlocks a new weapon: flak, missiles, laser, airstrikes, EMP, railgun. Stars upgrade them, all the way to their final forms.');
-    mk('div', 'card newsc dly', '<b>NEW EVERY DAY</b>A daily op in changing weather and a free supply crate wait on the home screen. Come back tomorrow for the next ones.');
+    mk('div', 'card newsc dly', '<b>NEW EVERY DAY</b>A daily op in changing weather and a free war chest wait on the home screen. Come back tomorrow for the next ones.');
     bt('START LEVEL 1<small>OUTPOST · REBUILD FROM THE CANNON</small>', () => startLevel(0, []), 'btn play exit');
   }, 'panel'); }, skip ? 0 : 2300);
 }
@@ -2952,7 +3036,7 @@ function screenSettings() {
     const a = mk('div', 'card'); mk('h4', '', '<span>SOUND</span>', a); soundBtn(a, 'btn sec');
     { const own = SAVE.skins || [], sc = mk('div', 'card'); mk('h4', '', `<span>TURRET SKIN</span><i>${own.length}/${SKINS.length}</i>`, sc); const r = mk('div', 'skrow', '', sc);
       [{ id: '', name: 'STANDARD' }].concat(SKINS).forEach(k => { const ok = !k.id || own.includes(k.id), on = (SAVE.skin || '') === k.id && ok; const b = bt(ok ? k.name : '🔒 ' + k.name, () => { if (!ok) return; SAVE.skin = k.id; save(); applySkin(); screenSettings(); }, 'btn small' + (on ? ' on' : '') + (ok ? '' : ' off'), r); if (k.c) b.style.setProperty('--sk', k.c[0]); });
-      mk('p', 'note', 'A full week of supply crates in a row unlocks the next skin.', sc); }
+      mk('p', 'note', 'A full 7-day War Chest streak unlocks the next skin.', sc); }
     bt(SAVE.mus !== false ? 'MUSIC ON' : 'MUSIC OFF', b => { SAVE.mus = SAVE.mus === false; save(); b.textContent = SAVE.mus ? 'MUSIC ON' : 'MUSIC OFF'; }, 'btn sec', a);
     mk('div', 'card', '<h4><span>HOW TO PLAY</span></h4><p class="how">' + (MOUSE ? 'Move the mouse to aim, or use A and D. P pauses.' : 'Drag left and right to aim.') + ' The turret fires on its own.<br>Shoot a supply crate between waves to take its upgrade.<br>Pick the two weapons each level recommends, and spend stars on them.</p>');
     const c = mk('div', 'card'); mk('h4', '', '<span>PROGRESS</span>', c);
