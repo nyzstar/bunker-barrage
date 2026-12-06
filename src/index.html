@@ -89,6 +89,20 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 .labbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}.labbar b{display:block;height:100%;background:linear-gradient(90deg,#ffb84a,#ffe08a)}
 .crtrack{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:100%}.crd{border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:7px 2px;text-align:center;font-size:13px;font-weight:800;background:rgba(26,24,17,.85)}.crd b{display:block;font-size:9.5px;opacity:.65;letter-spacing:.05em;margin-bottom:3px}.crd.got{opacity:.45}.crd.cur{border-color:#ffd27a;box-shadow:0 0 14px rgba(255,210,122,.35);color:#ffe2a0}.crd.pz{color:#ff9a6a}
 .hrow.base2 .btn.sec{padding:9px 6px;font-size:13px}.btn.sec.crb.fresh{border-color:#ffd27a;box-shadow:0 0 0 1px #ffd27a,0 0 16px rgba(255,210,122,.3)}.btn.sec.labb.fresh{border-color:#9fe0ff;box-shadow:0 0 0 1px #9fe0ff,0 0 16px rgba(159,224,255,.3)}.btn.small.on{border-color:#ffd27a;color:#ffe2a0;opacity:1}.c-pass h4 span{color:#ffd27a}
+.pwgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.btn.pwc{text-align:left;padding:8px 9px;font-size:12px;line-height:1.3;white-space:normal}.btn.pwc b{display:block;font-size:12.5px;margin-bottom:2px;color:var(--c)}.btn.pwc small{display:block;font-size:10.5px;opacity:.75;font-weight:500;letter-spacing:0}.btn.pwc.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}.btn.pwc.off{opacity:.4}.pwnew b{color:#9fd8ff}
+#odfx{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse 95% 80% at 50% 45%,rgba(255,200,90,0) 55%,rgba(255,190,70,.3) 82%,rgba(255,160,30,.6) 100%);animation:odp .5s ease-in-out infinite alternate}@keyframes odp{to{filter:brightness(1.35)}}
+#odbanner{position:fixed;left:0;right:0;top:34%;z-index:6;text-align:center;font:900 44px/1 system-ui,sans-serif;letter-spacing:.14em;color:#ffe08a;text-shadow:0 0 18px #ffb030,0 0 40px #ff9a20,0 3px 0 #7a4a00;opacity:0;pointer-events:none}
+#odbanner.go{animation:odb 1.3s ease-out forwards}@keyframes odb{0%{opacity:0;transform:scale(2.2);letter-spacing:.5em}15%{opacity:1;transform:scale(1);letter-spacing:.14em}70%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.12)}}
+#zapfx{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 20%,rgba(190,220,255,.35),rgba(80,130,255,.12) 60%,rgba(40,70,200,.2))}
+button.wcard{color:#f4ecd8;text-shadow:none;text-align:left;font:inherit;width:100%}button.wcard .n{color:#fff}button.wcard .t{color:#ece2c8;opacity:.9}.wcard.on{background:rgba(66,50,20,.97)}button.wcard.pick.off{opacity:1;filter:none;background:rgba(30,28,22,.94);border-color:rgba(255,255,255,.22)}button.wcard.pick.off .n{color:#e8e2d4}button.wcard.pick.off .t{color:#bdb6a6}
+#pw{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 108px);z-index:5;display:none;flex-direction:column;gap:10px}
+.pwb{position:relative;width:62px;height:62px;border-radius:50%;border:0;padding:0;color:#fff;cursor:pointer;touch-action:manipulation;background:conic-gradient(var(--c) var(--p),rgba(255,255,255,.14) 0);box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.pwb::before{content:'';position:absolute;inset:4px;border-radius:50%;background:rgba(14,16,14,.82)}
+.pwb i{position:relative;display:block;font:normal 24px/1 system-ui,sans-serif;margin-top:-6px;filter:grayscale(.7);opacity:.6}.pwb s{position:absolute;left:0;right:0;bottom:9px;text-decoration:none;font:800 7.5px/1 system-ui,sans-serif;letter-spacing:.08em;opacity:.75}
+.pwb u{position:absolute;top:-4px;right:-4px;text-decoration:none;font:800 10px/1 system-ui,sans-serif;background:#111;border:1px solid rgba(255,255,255,.4);border-radius:5px;padding:2px 4px}
+.pwb.rdy{animation:pwr 1s ease-in-out infinite}.pwb.rdy i{filter:none;opacity:1}.pwb.rdy s{opacity:1;color:var(--c)}.pwb.on{box-shadow:0 0 0 3px var(--c),0 0 24px var(--c)}
+@keyframes pwr{50%{box-shadow:0 0 0 3px var(--c),0 0 22px var(--c);transform:scale(1.06)}}
+@media (orientation:landscape){#pw{bottom:calc(env(safe-area-inset-bottom) + 54px);right:14px}}
 #wxi{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translateX(-50%);z-index:5;pointer-events:none;width:min(340px,88vw);background:rgba(12,14,20,.78);border:1px solid rgba(255,255,255,.14);border-left:4px solid #7ad0ff;border-radius:12px;padding:10px 13px;color:#fff;font:600 13px/1.4 system-ui,sans-serif;transition:opacity .6s}#wxi b{display:block;font-weight:900;letter-spacing:.08em;font-size:15px;color:#cfe8ff;margin-bottom:3px}#wxi.hide{opacity:0}
 #wxb{position:fixed;right:auto!important;width:auto!important;top:calc(env(safe-area-inset-top) + 40px);left:50%;transform:translateX(-50%);z-index:6;font:800 11px/1 system-ui,sans-serif;letter-spacing:.1em;color:#e8f2ff;background:rgba(10,14,22,.55);padding:5px 10px;border-radius:12px;white-space:nowrap;display:none;pointer-events:none}
 #wxb i{display:inline-block;width:46px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-left:7px;vertical-align:1px;overflow:hidden}#wxb i b{display:block;height:100%;background:#ff8a3a}#wxb.jam{color:#9ad0ff}
@@ -103,7 +117,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #overlay.armory #ov-body{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;align-content:start;column-gap:18px;max-width:920px}
 #overlay.armory .topbar,#overlay.armory .startbar,#overlay.armory .foot{grid-column:1 / -1}
 #overlay.armory .c-weap{grid-column:2;grid-row:2 / span 5}
-#overlay.armory .lvh,#overlay.armory .c-intel,#overlay.armory .c-rec,#overlay.armory .c-pas,#overlay.armory .c-pass{grid-column:1}
+#overlay.armory .lvh,#overlay.armory .c-intel,#overlay.armory .c-rec,#overlay.armory .c-pas,#overlay.armory .c-pass,#overlay.armory .c-pw{grid-column:1}
 }
 @media (orientation:landscape) and (max-height:520px){
 #overlay.home{padding:0 28px 14px}
@@ -117,7 +131,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #overlay.armory #ov-body{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;align-content:start;column-gap:14px;max-width:900px}
 #overlay.armory .topbar,#overlay.armory .startbar,#overlay.armory .foot{grid-column:1 / -1}
 #overlay.armory .c-weap{grid-column:2;grid-row:2 / span 5}
-#overlay.armory .lvh,#overlay.armory .c-intel,#overlay.armory .c-rec,#overlay.armory .c-pas,#overlay.armory .c-pass{grid-column:1}
+#overlay.armory .lvh,#overlay.armory .c-intel,#overlay.armory .c-rec,#overlay.armory .c-pas,#overlay.armory .c-pass,#overlay.armory .c-pw{grid-column:1}
 #overlay.armory .lvh b{font-size:22px}
 .startbar{padding:8px 0 8px}
 .startbar .btn.play{font-size:17px;padding:9px 12px 8px}
@@ -229,7 +243,7 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 <div id="boss" class="ui"><span id="bossname">BOSS</span><div><i id="bossbar"></i></div></div>
 <button id="mute">SOUND ON</button>
 <button id="pause" aria-label="Pause">II</button>
-<div id="chips" class="ui"></div><div id="wxb" class="ui"></div>
+<div id="pw"></div><div id="odfx"></div><div id="odbanner">★ OVERDRIVE</div><div id="zapfx"></div><div id="chips" class="ui"></div><div id="wxb" class="ui"></div>
 <div id="toasts" class="ui"></div>
 <div id="hurt" class="ui"></div>
 <div id="flash" class="ui"></div>
@@ -1207,7 +1221,13 @@ const SFX = {
   zap: [70, () => noise(0.07, 0.1, 4500, 'highpass')],
   swap: [200, () => { tone('square', 700, 1400, 0.08, 0.1); tone('square', 1400, 700, 0.08, 0.1, 0.09); }],
   over: [500, () => { [392, 330, 262, 196].forEach((f, i) => tone('triangle', f, f * 0.97, 0.3, 0.22, i * 0.2)); }],
-  start: [200, () => { tone('triangle', 330, 660, 0.18, 0.2); }]
+  start: [200, () => { tone('triangle', 330, 660, 0.18, 0.2); }],
+  bolt: [150, () => { noise(0.09, 0.5, 7000, 'highpass'); noise(0.06, 0.3, 5000, 'highpass', 0.07); noise(0.05, 0.25, 6000, 'highpass', 0.16); tone('square', 2400, 300, 0.12, 0.05); noise(1.6, 0.5, 260, 'lowpass', 0.12); tone('sine', 70, 28, 1.4, 0.4, 0.12); }],
+  shdUp: [300, () => { tone('sine', 220, 880, 0.35, 0.18); tone('triangle', 440, 1320, 0.3, 0.08, 0.05); noise(0.4, 0.08, 5000, 'highpass'); }],
+  shdHit: [90, () => { tone('sine', 1500, 600, 0.12, 0.08); noise(0.08, 0.08, 6000, 'highpass'); }],
+  nap: [400, () => { noise(1.3, 0.35, 700, 'lowpass', 0.6); noise(0.5, 0.2, 2500, 'bandpass', 0.6); tone('sawtooth', 90, 45, 1.0, 0.12, 0.6); }],
+  odOn: [400, () => { tone('sawtooth', 110, 880, 0.6, 0.12); [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, 0.35, 0.18, 0.1 + i * 0.05)); noise(0.5, 0.15, 2000, 'bandpass'); }],
+  pwOff: [300, () => tone('sine', 700, 180, 0.4, 0.12)]
 };
 function sfx(name) {
   if (!AU.ctx || !AU.on || phase === 'menu') return;
@@ -1342,6 +1362,15 @@ const crateInfo = () => { const c = SAVE.cr || {}, n = dayNum(), ready = c.day !
   return { ready, n, idx: (ready ? streak : streak - 1 + 7) % 7, next: (ready ? streak + 1 : streak) % 7, streak }; };
 const crTxt = r => r === 'pass' ? 'FINAL FORM PASS' : r + '★';
 let passPick = null;
+// Powers: tap-to-use, charged by kills. Equip two.
+const PW = {
+  zap: { name: 'LIGHTNING', icon: '⚡', cost: 13, col: '#9fd8ff', unlock: 0, desc: 'Chains through up to 6 enemies near your aim and stuns them. Extra damage to aircraft, and it cuts through shield domes.' },
+  shd: { name: 'SHIELD', icon: '🛡', cost: 26, col: '#7fa8ff', unlock: 0, desc: 'Blocks all damage to your bunker for 4 s and swats incoming rockets and shells. Also charges when you take hits.' },
+  nap: { name: 'NAPALM', icon: '🔥', cost: 17, col: '#ff9a4a', unlock: 3, desc: 'Burns a strip along your aim for 5 s. Ground units caught in it take heavy fire damage.' },
+  od: { name: 'OVERDRIVE', icon: '★', cost: 42, col: '#ffd27a', unlock: 5, desc: 'Every weapon you carry runs at its final form for 8 s.' }
+};
+const pwOpen = k => TEST || SAVE.done.length >= PW[k].unlock;
+const pwLoad = () => { const q = (SAVE.pw || ['zap', 'shd']).filter(k => PW[k] && pwOpen(k)); for (const k of Object.keys(PW)) if (q.length < 2 && !q.includes(k) && pwOpen(k)) q.push(k); return q.slice(0, 2); };
 let dOff = 0, dPick = null, dPickN = null;   // dOff: test mode only, browse other days' ops; dPick: the 2 weapons chosen for today
 const dayNow = () => dayNum() + (TEST ? dOff : 0);
 const DEV = /dev/.test(location.hash);
@@ -1396,6 +1425,58 @@ const RNN = 700, rnPos = new Float32Array(RNN * 6), rnGeo = new THREE.BufferGeom
 const rnLines = new THREE.LineSegments(rnGeo, new THREE.LineBasicMaterial({ color: 0xa8bcd4, transparent: true, opacity: 0.45, fog: false })); rnLines.frustumCulled = false; rnLines.visible = false; scene.add(rnLines);
 const boltCore = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xf4faff, fog: false })), boltGlow = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x8fc4ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
 const boltLine = new THREE.Group(); boltLine.add(boltGlow, boltCore); boltLine.visible = false; scene.add(boltLine);
+const LB = { t: 0, life: 0, pts: null, restr: [] };
+const lbMat = [new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, fog: false }),
+  new THREE.MeshBasicMaterial({ color: 0x9cc8ff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }),
+  new THREE.MeshBasicMaterial({ color: 0x4a86ff, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })];
+const lbGroup = new THREE.Group(); lbGroup.visible = false; scene.add(lbGroup);
+const lbSoft = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(190,220,255,.55)'); gr.addColorStop(0.6, 'rgba(90,140,255,.15)'); gr.addColorStop(1, 'rgba(60,100,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const lbPtsMat = new THREE.PointsMaterial({ map: lbSoft, size: 46, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, color: 0x9fc4ff });
+function lbJag(a, b, out, amp, depth) {      // midpoint displacement gives a natural zigzag
+  if (!depth) { out.push(b); return; }
+  const m = a.clone().lerp(b, 0.5), len = a.distanceTo(b); m.x += rand(-1, 1) * amp * len; m.y += rand(-0.4, 0.4) * amp * len; m.z += rand(-1, 1) * amp * len;
+  lbJag(a, m, out, amp, depth - 1); lbJag(m, b, out, amp, depth - 1);
+}
+function lbTube(pts, r, seg) { const path = new THREE.CurvePath(); for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(pts[i - 1], pts[i])); return new THREE.TubeGeometry(path, Math.max(8, (pts.length - 1) * 2), r, seg, false); }
+function lbBuild() {
+  lbGroup.children.forEach(m => m.geometry.dispose()); lbGroup.clear();
+  const P = LB.pts, sky = new THREE.Vector3(P[0].x + rand(-90, 90), 540, P[0].z + rand(-50, 50)), main = [sky];
+  lbJag(sky, P[0], main, 0.2, 5); for (let i = 1; i < P.length; i++) lbJag(P[i - 1], P[i], main, 0.26, 4);
+  const add = (pts, rs) => rs.forEach((r, i) => { if (r > 0) lbGroup.add(new THREE.Mesh(lbTube(pts, r, i ? 6 : 4), lbMat[i])); });
+  add(main, [1.6, 3.6, 0]);
+  { const pp = []; for (let i = 1; i < main.length; i++) { const a = main[i - 1], b = main[i], n = Math.ceil(a.distanceTo(b) / 9); for (let q = 0; q < n; q++) { const v = a.clone().lerp(b, q / n); pp.push(v.x, v.y, v.z); } }
+    for (const v of P) for (let q = 0; q < 6; q++) pp.push(v.x + rand(-4, 4), v.y + rand(-4, 4), v.z + rand(-4, 4));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); lbGroup.add(new THREE.Points(g, lbPtsMat)); }
+  for (let k = 0, nb = 3 + P.length * 2; k < nb; k++) {          // forks
+    const i0 = Math.floor(rand(3, main.length * 0.8)), a = main[i0], dir = main[Math.min(main.length - 1, i0 + 2)].clone().sub(a).normalize();
+    const end = a.clone().addScaledVector(dir, rand(35, 100)).add(new THREE.Vector3(rand(-45, 45), rand(-30, 10), rand(-45, 45))), br = [a];
+    lbJag(a, end, br, 0.32, 3); add(br, [0.8, 2.2, 0]);
+  }
+}
+function drawBolt(pts, life) { LB.pts = pts; LB.t = 0; LB.life = life || 0.45; LB.restr = [0.06, 0.15]; lbBuild(); lbGroup.visible = true; }
+function updBolt(dt) {
+  if (!lbGroup.visible) return; LB.t += dt;
+  if (LB.restr.length && LB.t > LB.restr[0]) { LB.restr.shift(); lbBuild(); }
+  const f = LB.t / LB.life; if (f >= 1 && !window.__boltHold) { lbGroup.children.forEach(m => m.geometry.dispose()); lbGroup.clear(); lbGroup.visible = false; return; }
+  const k = (window.__boltHold ? 1 : (1 - f) * (1 - f)) * (f < 0.25 || LB.t % 0.05 < 0.032 ? 1 : 0.3);
+  lbMat[0].opacity = Math.min(1, 0.4 + k); lbMat[1].opacity = 0.5 * k; lbPtsMat.opacity = 0.42 * k;
+}
+// shield dome: fresnel rim, hex lattice, scanline, ripples when it blocks
+const shdMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  uniforms: { uT: { value: 0 }, uA: { value: 0 }, uHit: { value: 0 }, uC: { value: new THREE.Color(0x2f7dff) } },
+  vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec2 vU; void main(){ vU = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform float uT, uA, uHit; uniform vec3 uC; varying vec3 vN; varying vec3 vV; varying vec2 vU;\n' +
+    'float hd(vec2 p){ p = abs(p); return max(dot(p, normalize(vec2(1.0, 1.732))), p.x); }\n' +
+    'void main(){ vec2 g = vec2(vU.x * 40.0, vU.y * 11.0); vec2 r = vec2(1.0, 1.732), h = r * 0.5; vec2 a = mod(g, r) - h, b = mod(g - h, r) - h; vec2 gv = dot(a, a) < dot(b, b) ? a : b;\n' +
+    ' float edge = 1.0 - smoothstep(0.03, 0.09, 0.5 - hd(gv)); float fr = pow(1.0 - abs(dot(vN, vV)), 2.0);\n' +
+    ' float scan = 1.0 - smoothstep(0.0, 0.05, abs(fract(vU.y * 1.2 + uT * 0.7) - 0.5));\n' +
+    ' float tw = 0.55 + 0.45 * sin(uT * 4.0 + (g.x - gv.x) * 1.7 + (g.y - gv.y) * 2.3);\n' +
+    ' float al = (0.05 + fr * 0.5 + edge * (0.14 + 0.4 * uHit) * tw + scan * 0.14 + uHit * 0.12) * uA;\n' +
+    ' gl_FragColor = vec4(mix(uC, vec3(0.75, 0.9, 1.0), fr * 0.6 + edge * 0.4 + uHit * 0.3), al); }' });
+const shdDome = new THREE.Mesh(new THREE.SphereGeometry(BASE_R + 44, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), shdMat); shdDome.visible = false; scene.add(shdDome);
+const napTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 8; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, 'rgba(255,120,30,0)'); gr.addColorStop(0.25, 'rgba(255,140,40,.9)'); gr.addColorStop(0.5, 'rgba(255,220,120,1)'); gr.addColorStop(0.75, 'rgba(255,140,40,.9)'); gr.addColorStop(1, 'rgba(255,120,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 8); return new THREE.CanvasTexture(c); })();
+const napS = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(58, 410), new THREE.MeshBasicMaterial({ color: 0x140c06, transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.visible = false; m.userData.t = 0; scene.add(m); return m; });
+const napM = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(64, 420), new THREE.MeshBasicMaterial({ map: napTex, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; });
 const sunDisc = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   r.addColorStop(0, 'rgba(255,255,240,1)'); r.addColorStop(0.16, 'rgba(255,250,215,1)'); r.addColorStop(0.24, 'rgba(255,214,140,.75)'); r.addColorStop(0.55, 'rgba(255,170,80,.22)'); r.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
@@ -1432,13 +1513,13 @@ function wxFx(dt) {
     rnGeo.attributes.position.needsUpdate = true;
   }
   if (sunDisc.visible) { const k = 1 + 0.04 * Math.sin(lastT * 0.0021); sunDisc.scale.set(1400 * k, 1400 * k, 1); }
-  boltFx = Math.max(0, boltFx - dt); boltLine.visible = boltFx > 0 && (boltFx > 0.12 || boltFx % 0.06 > 0.025);   // flickers out
+  boltFx = Math.max(0, boltFx - dt); boltLine.visible = false; updBolt(dt);
 }
 function boltTo(x, h, z) {
   let px = x + rand(-60, 60), py = 460, pz = z + rand(-30, 30);
   const path = new THREE.CurvePath(); let prev = new THREE.Vector3(px, py, pz);
   for (let i = 1; i < 12; i++) { const f = i / 11, v = new THREE.Vector3(px + (x - px) * f + (i < 11 ? rand(-24, 24) : 0), py + (h - py) * f, pz + (z - pz) * f + (i < 11 ? rand(-14, 14) : 0)); path.add(new THREE.LineCurve3(prev, v)); prev = v; }
-  boltCore.geometry.dispose(); boltGlow.geometry.dispose(); boltCore.geometry = new THREE.TubeGeometry(path, 44, 2.2, 4, false); boltGlow.geometry = new THREE.TubeGeometry(path, 44, 8, 5, false); boltFx = window.__boltHold || 0.24; S.flash = Math.max(S.flash, 0.35);
+  drawBolt([new THREE.Vector3(x, h, z)], 0.36); S.flash = Math.max(S.flash, 0.35);
   flash(x, -z, h, 90, 0xdfefff); for (let i = 0; i < 10; i++) fire(x, h + 4, z, rand(-90, 90), rand(20, 160), rand(-90, 90), 0.35, '#cfe6ff', 200);
 }
 // ---------- evacuation: the bunker on tracks, the world rolling past, and the blast behind us
@@ -1606,7 +1687,8 @@ function newGame(li, load, LS) {
   for (const k of PASS) S.up[k] = L.surv ? 0 : L.range ? 3 : L.daily ? 2 : SAVE[k] || 0;
   if (L.surv) { S.surv = 1; S.act = 0; S.kills = 0; for (const k in DLOG) delete DLOG[k]; }
   for (const k of UPK) S.pm[k] = Math.pow(2.5, S.mk[k] - 1);     // each mark is 2.5x the last
-  S.mods = L.range ? {} : Object.assign({}, SAVE.mods || {}); S.clus = []; S.passK = null; S.modN = { gun: 0, flk: 0, msl: 0, lsr: 0 };
+  S.mods = L.range ? {} : Object.assign({}, SAVE.mods || {}); S.clus = []; S.passK = null;
+  S.pw = (L.prologue ? ['zap', 'shd'] : pwLoad()).map(k => ({ k, c: L.prologue ? PW[k].cost : PW[k].cost * 0.3 })); S.shdT = 0; S.naps = []; S.odT = 0; S.odSv = null; S.pwUse = 0; shdDome.visible = false; napM.forEach(m => m.visible = false); S.modN = { gun: 0, flk: 0, msl: 0, lsr: 0 };
   if (L.daily) setWx(L.wx, L.sc); else applyAct(S.act);
   hintQ.length = 0; document.querySelectorAll('.hint').forEach(e => e.remove());
   wxIntro.style.cssText = '';
@@ -1747,6 +1829,7 @@ function startWave() {
 }
 // every crate upgrades something you already carry
 function startDrop() {
+  odEnd();
   if (S.surv) return svDrop();
   if (S.tut && S.tut < 3 && !S.L.prologue) { S.tut = 3; S.tutT = 7; coach('SHOOT A SUPPLY CRATE', 'Each crate is an upgrade. You keep one per drop.'); }
   if (S.L.range) { S.mode = 'gap'; S.gapT = 2.5; S.hp = Math.min(100, S.hp + 15); return; }
@@ -1783,6 +1866,8 @@ const DLOG = {};
 function hurt(dmg, soft, who) {
   DLOG[who || '?'] = +((DLOG[who || '?'] || 0) + dmg).toFixed(1);
   if (phase !== 'play') return;
+  if (S.shdT > 0) { S.shdHit = 1; sfx('shdHit'); return; }
+  for (const q of S.pw) if (q.k === 'shd') q.c = Math.min(PW.shd.cost, q.c + dmg * 0.3);
   S.hp -= dmg; if (S.L.prologue) S.hp = Math.max(S.hp, 38); S.hurt = Math.max(S.hurt, soft ? 0.12 : 0.35); if (!soft) { S.shake = Math.max(S.shake, 4 + dmg * 0.5); sfx('breach'); }
   if (S.hp <= 0) {
     S.hp = 0; phase = 'over'; overT = 0; sfx('over'); explosion(0, 0, 10, 46);
@@ -1815,6 +1900,7 @@ function kill(u) {
   u.dead = true; u.hp = 0;
   if (d.crate) { takeCrate(u); return; }
   S.score += d.score * (1 + (u.rank || 0));
+  if (!d.crate) pwGain(d.boss ? 15 : Math.min(6, Math.max(1, d.cost || 1)));
   if (d.air) { u.vh = 25; u.spin = rand(-7, 7); explosion(u.x, u.y, u.h, d.rad * 0.7); }
   else { explosion(u.x, u.y, 6, d.rad * (d.bomb ? 2.2 : 1)); u.wreckT = d.boss ? 7 : 3.5; }
   if (d.bomb) { const bR = d.bomb * (S.wx && S.wx.bombK ? 1.45 : 1), bK = S.wx && S.wx.bombK || 1; if (bK > 1) { shock(u.x, u.y, 0xffa040, bR * 1.3, 0.5); explosion(u.x, u.y, 14, d.rad * 2.6); }
@@ -1981,6 +2067,7 @@ function updateUnit(u, dt) {
 const keys = {};
 function update(dt) {
   S.t += dt;
+  if (S.pw && phase === 'play') updPw(dt);
   if (window.__auto) {      // test pilot: track the most urgent target
     let tg = null; const pr = u => u.def.crate ? 0 : u.r - (u.def.jam || u.def.heal || u.def.ecm ? 350 : 0) - (u.def.part ? 500 : 0) - (u.dr > 1.3 ? 400 : 0);
     for (const u of S.units) if (!u.dead && !u.gone && !u.cloak && !u.inv && !u.sh && !(u.def.crate && u.h > 40) && (!tg || pr(u) < pr(tg))) tg = u;
@@ -2022,6 +2109,7 @@ function update(dt) {
     if (p.kind === 'rocket' && Math.random() < dt * 30) smoke(p.x, p.h, -p.y, 0, 4, 0, 0.5, 0.85);
     if (p.hp <= 0) p.dead = true;
     if (p.dead) { explosion(p.x, p.y, p.h, 5); S.projs.splice(k, 1); continue; }
+    if (S.shdT > 0 && p.r <= BASE_R + 46) { flash(p.x, p.y, p.h, 46, 0xbfe0ff); for (let i = 0; i < 8; i++) fire(p.x, p.h, -p.y, rand(-90, 90), rand(10, 120), rand(-90, 90), 0.25, '#bfe0ff', 200); S.shdHit = 1; sfx('shdHit'); S.projs.splice(k, 1); continue; }
     if (p.r <= BASE_R - 14) { if (S.ev && p.kind === 'lob' && Math.random() < 0.6) { explosion(p.x + rand(-40, 40), p.y - rand(70, 130), 4, 16); S.shake = Math.max(S.shake, 3); } else { explosion(p.x, p.y, p.h, p.kind === 'lob' ? 16 : 8); hurt(p.dmg, false, p.kind); } S.projs.splice(k, 1); }   // a moving bunker makes artillery overshoot
   }
 
@@ -2456,6 +2544,75 @@ function screenHome() {
     if (DEV) bt(TEST ? 'LEAVE TEST MODE' : 'TEST MODE', () => { setTest(!TEST); screenHome(); }, 'btn' + (TEST ? ' on' : ''), r);
   }, 'home');
 }
+function pwGain(n) { if (!S.pw) return; for (const q of S.pw) { const was = q.c >= PW[q.k].cost; q.c = Math.min(PW[q.k].cost, q.c + n); if (!was && q.c >= PW[q.k].cost) { sfx('pickup'); hint('pw_' + q.k, `${PW[q.k].icon} ${PW[q.k].name} READY — TAP IT${matchMedia('(pointer:fine)').matches ? ' OR PRESS ' + (S.pw.indexOf(q) ? 'E' : 'Q') : ''}`, PW[q.k].col); } } }
+function odEnd() {
+  if (!S || !S.odSv) return; for (const k in S.odSv) { S.mk[k] = S.odSv[k][0]; S.up[k] = S.odSv[k][1]; S.pm[k] = Math.pow(2.5, S.mk[k] - 1); } S.odSv = null; S.odT = 0;
+}
+function usePw(i) {
+  const q = S.pw && S.pw[i]; if (!q || phase !== 'play' || q.c < PW[q.k].cost) return false;
+  if (q.k === 'od' && S.odT > 0) return false;
+  q.c = 0; S.pwUse++; const k = q.k;
+  if (k === 'zap') {
+    const vr = Math.min(700, S.wx && S.wx.vis || 700), ok = u => !u.dead && !u.gone && !u.cloak && !u.inv && !u.def.crate && u.r < vr;
+    let t = null, bs = 1e9; for (const u of S.units) { if (!ok(u)) continue; const da = Math.abs(Math.atan2(u.x, u.y) - S.aim), sc = da * 900 + u.r * 0.25; if (sc < bs) { bs = sc; t = u; } }
+    if (!t) { q.c = PW.zap.cost; toast('NO TARGET IN RANGE', '#9fd8ff', 14); return false; }
+    const hit = [t], pts = []; let cur = t;
+    while (hit.length < 6) { let n = null, bd = 170 * 170; for (const o of S.units) { if (!ok(o) || hit.includes(o)) continue; const dx = o.x - cur.x, dy = o.y - cur.y, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; n = o; } } if (!n) break; hit.push(n); cur = n; }
+    let dmg = 16 * S.hpM;
+    hit.forEach((u, j) => { const h = u.h + (u.def.air ? 0 : 9); pts.push(new THREE.Vector3(u.x, h, -u.y)); const was = u.sh; u.sh = false; damage(u, u.def.boss ? Math.min(dmg, u.max * 0.06) : dmg * (u.def.air ? 1.5 : 1), 'bolt'); u.sh = was; if (!u.def.boss) u.stun = Math.max(u.stun || 0, 0.6); u.cloak = false; u.zapT = 0.6;
+      flash(u.x, u.y, h, 78, 0xeaf4ff); flash(u.x, u.y, h, 40, 0x7fb4ff); if (!u.def.air) shock(u.x, u.y, 0x9fd0ff, 46, 0.35); for (let i2 = 0; i2 < 12; i2++) fire(u.x, h, -u.y, rand(-120, 120), rand(20, 190), rand(-120, 120), rand(0.15, 0.4), i2 % 3 ? '#d8ecff' : '#ffffff', 260); dmg *= 0.8; });
+    boltChain(pts); S.shake = Math.max(S.shake, 10); sfx('bolt'); S.zapSky = 0.5;
+  } else if (k === 'shd') { S.shdT = 4; S.shdIn = 0; S.shdHit = 1; sfx('shdUp'); shock(0, 0, 0x7fb8ff, 170, 0.45); shock(0, 0, 0xffffff, 110, 0.3); }
+  else if (k === 'nap') { S.naps.push({ a: S.aim, t: 0, ig: 0, nx: 140 }); S.strikes.push({ a: S.aim, r: 335, d: -420, next: 0, lvl: 1, nb: 0, big: false, mesh: jetPool.get() }); sfx('jet'); sfx('nap'); }
+  else if (k === 'od') {
+    S.odSv = {}; for (const w of ['gun'].concat(S.load)) if (S.up[w] > 0 && FIN[w]) { S.odSv[w] = [S.mk[w], S.up[w]]; S.mk[w] = 3; S.up[w] = MAXL; S.pm[w] = Math.pow(2.5, 2); }
+    S.odT = 8; S.flash = 0.6; S.shake = Math.max(S.shake, 12); sfx('odOn'); shock(0, 0, 0xffd27a, 240, 0.6); shock(0, 0, 0xffffff, 140, 0.35); for (let i = 0; i < 40; i++) fire(rand(-30, 30), rand(20, 50), rand(-30, 30), rand(-200, 200), rand(60, 320), rand(-200, 200), rand(0.4, 0.9), i % 2 ? '#ffd27a' : '#fff2c0', 300);
+    const ob = $('odbanner'); ob.className = ''; void ob.offsetWidth; ob.className = 'go';
+  }
+  return true;
+}
+function updPw(dt) {
+  for (const u of S.units) if (u.zapT > 0) { u.zapT -= dt; if (!u.dead && Math.random() < dt * 30) fire(u.x + rand(-u.def.rad, u.def.rad) * 0.6, u.h + rand(4, 16), -u.y + rand(-8, 8), rand(-60, 60), rand(-20, 60), rand(-60, 60), 0.12, '#cfe6ff', 0); }
+  if (S.zapSky > 0) S.zapSky -= dt; $('zapfx').style.opacity = S.zapSky > 0 ? (S.zapSky * 2 * (S.zapSky % 0.08 < 0.05 ? 1 : 0.4)).toFixed(2) : 0;
+  if (S.shdT > 0) { S.shdT -= dt; S.shdIn = Math.min(1, (S.shdIn || 0) + dt / 0.28); S.shdHit = Math.max(0, (S.shdHit || 0) - dt * 3); shdDome.visible = true;
+    const e = S.shdIn, sc = e < 1 ? 1 + 2.7 * Math.pow(e - 1, 3) + 1.7 * Math.pow(e - 1, 2) : 1; shdDome.scale.set(sc, sc * (1 + 0.02 * Math.sin(S.t * 6)), sc);
+    shdMat.uniforms.uT.value = S.t; shdMat.uniforms.uHit.value = S.shdHit; shdMat.uniforms.uA.value = Math.min(1, e * 1.4) * (S.shdT < 0.9 ? (S.shdT % 0.16 < 0.08 ? 0.25 : 0.9) : 1);
+    if (S.shdT <= 0) { sfx('pwOff'); shock(0, 0, 0x6fb0ff, 140, 0.4); } } else { shdDome.visible = false; S.shdIn = 0; }
+  if (S.odT > 0) { S.odT -= dt; if (Math.random() < dt * 2.2) shock(0, 0, 0xffc860, 120, 0.5); if (Math.random() < dt * 25) fire(rand(-28, 28), rand(30, 46), rand(-28, 28), rand(-40, 40), rand(80, 160), rand(-40, 40), 0.5, '#ffd27a', 0); if (S.odT <= 0) { odEnd(); sfx('pwOff'); toast('OVERDRIVE OVER', '#c9b48a', 16); } }
+  $('odfx').style.opacity = S.odT > 0 ? (S.odT < 1.2 ? (S.odT % 0.2 < 0.1 ? 0.3 : 0.9) : 1) : 0;
+  for (let j = S.naps.length - 1; j >= 0; j--) {
+    const n = S.naps[j]; n.t += dt; const s = Math.sin(n.a), c = Math.cos(n.a), ig = Math.min(540, -420 + 780 * n.t), life = Math.max(0, 5.6 - n.t), on = ig > 130 && life > 0;
+    while (n.nx < ig && n.nx <= 540) { const r = n.nx; explosion(s * r, c * r, 4, 16); flash(s * r, c * r, 10, 60, 0xffa040); n.nx += 50; S.shake = Math.max(S.shake, 3); }
+    if (on) { const L0 = 130, L1 = ig, burn = Math.min(1, life);
+      for (let i = 0; i < 18 * burn; i++) { const r = rand(L0, L1), w = rand(-25, 25); fire(s * r + c * w, rand(1, 10), -(c * r - s * w), rand(-14, 14), rand(50, 140), rand(-14, 14), rand(0.3, 0.75), i % 3 === 0 ? '#ffd870' : i % 3 === 1 ? '#ff8a24' : '#ff5a14', -70); }
+      if (Math.random() < 0.5 * burn) { const r = rand(L0, L1); fire(s * r, 6, -c * r, rand(-20, 20), rand(140, 220), rand(-20, 20), rand(0.5, 0.9), '#ffe2a0', -30); }
+      if (Math.random() < 0.7 * burn) { const r = rand(L0, L1); smoke(s * r + rand(-15, 15), rand(20, 40), -c * r + rand(-15, 15), rand(-6, 6), rand(40, 70), rand(-6, 6), rand(1.6, 2.4), 0.96); }
+      const m = napM[j % 2], len = L1 - L0; m.visible = true; m.scale.set(1, len / 420, 1); m.position.set(s * (L0 + len / 2), 1.5, -c * (L0 + len / 2)); m.rotation.z = -n.a; m.material.opacity = burn * (0.55 + 0.2 * Math.sin(S.t * 23 + j) + 0.1 * Math.random());
+      const sc = napS[j % 2]; sc.visible = true; sc.scale.set(1, len / 410, 1); sc.position.set(s * (L0 + len / 2), 0.9, -c * (L0 + len / 2)); sc.rotation.z = -n.a; sc.material.opacity = 0.42; sc.userData.t = 4; }
+    else napM[j % 2].visible = false;
+    if (on) for (const u of S.units) { if (u.dead || u.def.crate || u.def.air) continue; const al = u.x * s + u.y * c, pp = Math.abs(u.x * c - u.y * s); if (al > 120 && al < ig + 10 && pp < 26 + u.def.rad) { damage(u, 7 * S.hpM * dt * (u.def.boss ? 0.3 : 1), 'bomb'); if (Math.random() < dt * 8) fire(u.x, u.h + 8, -u.y, 0, 50, 0, 0.4, '#ff9a3a', 0); } }
+    if (n.t > 5.6) S.naps.splice(j, 1);
+  }
+  napM.forEach((m, i) => { if (i >= S.naps.length) m.visible = false; });
+  napS.forEach(m => { if (!m.visible) return; if (!S.naps.length || m.userData.t < 4) { m.userData.t -= dt; m.material.opacity = Math.max(0, 0.42 * m.userData.t / 4); if (m.userData.t <= 0) m.visible = false; } else m.userData.t = 3.99; });
+  if (window.__auto && phase === 'play' && !window.__noPw) S.pw.forEach((q, i) => { if (q.c >= PW[q.k].cost && (q.k !== 'shd' || S.hp < 70 || S.projs.some(p => p.r < 260))) usePw(i); });
+}
+let pwKey = '';
+function pwHud() {
+  const el = $('pw'); const show = phase === 'play' && S.pw && S.pw.length; el.style.display = show ? 'flex' : 'none'; if (phase !== 'play' && phase !== 'paused') { $('odfx').style.opacity = 0; $('zapfx').style.opacity = 0; } if (!show) return;
+  const key = S.pw.map(q => q.k + Math.floor(100 * q.c / PW[q.k].cost)).join() + (S.odT > 0 ? 'o' + Math.ceil(S.odT * 10) : '') + (S.shdT > 0 ? 's' + Math.ceil(S.shdT * 10) : '');
+  if (key === pwKey) return; pwKey = key;
+  if (el.children.length !== S.pw.length) { el.innerHTML = ''; S.pw.forEach((q, i) => { const b = document.createElement('button'); b.className = 'pwb'; b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); audioInit(); usePw(i); }); el.appendChild(b); }); }
+  S.pw.forEach((q, i) => { const b = el.children[i], P = PW[q.k], on = (q.k === 'od' && S.odT > 0) || (q.k === 'shd' && S.shdT > 0), f = on ? (q.k === 'od' ? S.odT / 8 : S.shdT / 4) : Math.min(1, q.c / P.cost);
+    b.style.setProperty('--p', (f * 100).toFixed(1) + '%'); b.style.setProperty('--c', P.col); b.className = 'pwb' + (f >= 1 && !on ? ' rdy' : '') + (on ? ' on' : '');
+    b.innerHTML = `<i>${P.icon}</i><s>${P.name}</s>${matchMedia('(pointer:fine)').matches ? `<u>${i ? 'E' : 'Q'}</u>` : ''}`; });
+}
+function boltChain(pts) {
+  const path = new THREE.CurvePath(); let prev = new THREE.Vector3(pts[0].x + rand(-50, 50), 460, pts[0].z + rand(-30, 30));
+  const seg = (a, b, n, j) => { for (let i = 1; i <= n; i++) { const f = i / n, v = new THREE.Vector3(a.x + (b.x - a.x) * f + (i < n ? rand(-j, j) : 0), a.y + (b.y - a.y) * f + (i < n ? rand(-j * 0.5, j * 0.5) : 0), a.z + (b.z - a.z) * f + (i < n ? rand(-j, j) : 0)); path.add(new THREE.LineCurve3(prev, v)); prev = v; } };
+  seg(prev.clone(), pts[0], 10, 22); for (let i = 1; i < pts.length; i++) seg(pts[i - 1], pts[i], 5, 12);
+  drawBolt(pts, 0.5); S.flash = Math.max(S.flash, 0.4);
+}
 function waitCard(parent) {
   const L = [], ls = labState(), ci = crateInfo(), D = dayInfo();
   if (labOpen()) { if (ls.ready) L.push(`<b>Field Lab</b> · ${MODS[ls.k].name} is ready to install`); else if (!ls.idle) L.push(`<b>Field Lab</b> · ${MODS[ls.k].name} ready in ${fmtLeft(ls.left)}`); else if (labOpts().length) L.push('<b>Field Lab</b> · idle, start an overnight research'); }
@@ -2571,6 +2728,9 @@ function screenArmory(i) {
       ['gun'].concat(sel).forEach(k => bt(UP[k].label, () => { passPick = passPick === k ? null : k; draw(); }, 'btn small' + (passPick === k ? ' on' : ''), cg));
       if (passPick && passPick !== 'gun' && !sel.includes(passPick)) passPick = null;
       mk('p', '', passPick ? `${UP[passPick].label} runs as ${FIN[passPick][0]} for this level. The pass is used when you press START.` : 'Pick a weapon to run at its final form for one level, or keep the pass for later.', pc); }
+    if (!L.range) { const open = Object.keys(PW).filter(pwOpen), eq = pwLoad(); const pc = mk('div', 'card c-pw'); mk('h4', '', `<span>POWERS</span><i>${open.length > 2 ? 'PICK 2' : 'TAP IN BATTLE · CHARGED BY KILLS'}</i>`, pc); const g2 = mk('div', 'pwgrid', '', pc);
+      for (const k of Object.keys(PW)) { const P = PW[k], ok = pwOpen(k), on = eq.includes(k);
+        const b = bt(`<b>${P.icon} ${P.name}</b><small>${ok ? P.desc : 'Unlocks after level ' + P.unlock + '.'}</small>`, () => { if (!ok || on) return; SAVE.pw = [eq[1], k]; save(); sfx('swap'); draw(); }, 'btn pwc' + (on ? ' on' : '') + (ok ? '' : ' off'), g2); b.style.setProperty('--c', P.col); } }
     if (!L.range) { const pc = mk('div', 'card c-pas'); mk('h4', '', '<span>PASSIVES</span><i>FROM SUPPLY CRATES</i>', pc); mk('div', 'pas', [['RAPID', SAVE.rpd], ['ATTACK', SAVE.atk], ['RANGE', SAVE.rng]].map(q => `<div><b>${q[1] || 0}/5</b>${q[0]}</div>`).join(''), pc); }
     if (TEST && !L.range) { const f = mk('div', 'foot'); f.style.flexWrap = 'wrap';
       [1, 2, 3].forEach(t => bt(`ALL TIER ${t}`, () => { for (const k in SAVE.w) SAVE.w[k] = { m: t, l: 3 }; draw(); }, 'btn small', f));
@@ -2590,6 +2750,7 @@ function startLevel(i, load) {
 }
 const soundBtn = (parent, cls) => bt(AU.on ? 'SOUND ON' : 'SOUND OFF', b => { $('mute').dispatchEvent(new Event('pointerdown')); b.textContent = AU.on ? 'SOUND ON' : 'SOUND OFF'; }, cls || 'btn', parent);
 function winLevel() {
+  odEnd();
   if (S.L.daily) return dailyWin();
   if (S.L.prologue) return proEnd();
   if (S.ev && !S.ev.done) { phase = 'cine'; S.ev.ct = 0; S.units.forEach(u => { if (!u.def.crate) u.dead = true; }); cgPlay(false); return; }
@@ -2611,6 +2772,7 @@ function winLevel() {
     mk('div', 'stars3', [1, 2, 3].map(q => `<i${q <= st ? ' class="f" style="animation-delay:' + (q * 0.18) + 's"' : ''}>★</i>`).join(''));
     const sr = mk('div', 'stats'); mk('div', 'stat', `<b>${Math.round(S.hp)}%</b><span>BASE HEALTH</span>`, sr); mk('div', 'stat', `<b>${S.score}</b><span>SCORE</span>`, sr); mk('div', 'stat', `<b>★ ${starsLeft()}</b><span>STARS LEFT</span>`, sr);
     if (news) mk('div', 'card newsc', news);
+    { const npw = first ? Object.keys(PW).find(k => PW[k].unlock && PW[k].unlock === i + 1) : null; if (npw) { const c = mk('div', 'card newsc pwnew', `<b>NEW POWER · ${PW[npw].icon} ${PW[npw].name}</b>${PW[npw].desc} Pick your two powers on the loadout screen.`); bt('CHOOSE POWERS', () => screenArmory(i + 1), 'btn sec', c); } }
     if (act) mk('div', 'card newsc', `<b>${act.toUpperCase()}</b>Tougher enemies, and your new weapons start to matter.`);
     if (fin) mk('div', 'card newsc evc', `<b>☢ FINALE UNLOCKED · EVACUATION</b>They have launched an ICBM. Get the bunker out of the blast zone.`);
     if (dnew) mk('div', 'card newsc dly', `<b>DAILY OP UNLOCKED</b>A new mission every day, on the home screen. Clear it for up to 3★, and keep a streak going for a bonus.`);
@@ -2630,7 +2792,8 @@ function winLevel() {
 function startPrologue() {
   newGame(0, [], PRO); phase = 'play'; $('fc').style.display = 'none'; S.tut = TEST ? 0 : 1; S.tutA = 0; S.tutT = 25; S.tutP = 0;
   $('overlay').classList.add('hide'); $('toasts').textContent = ''; sfx('start'); perf.n = perf.t = 0; drag = null; cgPlay(true);
-  wxIntro.style.cssText = 'bottom:calc(env(safe-area-inset-bottom) + 150px)'; wxIntro.innerHTML = '<b>PROLOGUE · LAST STAND</b>Every weapon at its final form: missile swarms, a cutting laser, flak walls. Hold the line.'; wxIntro.className = ''; clearTimeout(wxIntro._t); wxIntro._t = setTimeout(() => { wxIntro.className = 'hide'; }, 6500);
+  wxIntro.style.cssText = 'bottom:calc(env(safe-area-inset-bottom) + 150px);' + (innerHeight > innerWidth ? 'left:10px;right:84px;transform:none;width:auto' : ''); wxIntro.innerHTML = '<b>PROLOGUE · LAST STAND</b>Every weapon at its final form: missile swarms, a cutting laser, flak walls. Hold the line.'; wxIntro.className = ''; clearTimeout(wxIntro._t); wxIntro._t = setTimeout(() => { wxIntro.className = 'hide'; }, 6500);
+  setTimeout(() => { if (phase === 'play' && S.L.prologue && !S.pwUse) toast('TAP ⚡ LIGHTNING', '#9fd8ff', 24, 'your powers are the round buttons on the right'); }, 8000);
 }
 function proEnd(skip) {
   phase = 'won'; setHum(0); cgPlay(false); coach(); SAVE.pro = 1; save();
@@ -2736,6 +2899,7 @@ function screenSurvOver() {
   }, 'panel');
 }
 function screenOver() {
+  odEnd();
   if (S.surv) return screenSurvOver();
   if (S.L.daily) return dailyOver();
   const L = S.L, miss = (L.rec || []).filter(k => SAVE.w[k] && !S.load.includes(k));
@@ -2770,7 +2934,7 @@ addEventListener('pointerdown', e => { audioInit(); if (phase !== 'play') return
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && phase === 'play') { mouseNx = e.clientX / innerWidth * 2 - 1; S.mMove = true; return; } if (!drag || drag.id !== e.pointerId || phase !== 'play') return; S.aim = clamp(drag.aim + (e.clientX - drag.x) / Math.min(innerWidth, 700) * 2.7, -AIM_MAX, AIM_MAX); });
 const endDrag = e => { audioInit(); if (drag && drag.id === e.pointerId) drag = null; };
 addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
-addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (phase === 'play') pause(); else resume(); return; } if (e.key === 'ArrowLeft' || e.key === 'a') { keys.left = true; mouseNx = null; } if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true; });
+addEventListener('keydown', e => { if (phase === 'play' && !e.repeat) { if (e.key === 'q' || e.key === 'Q' || e.key === '1') { usePw(0); return; } if (e.key === 'e' || e.key === 'E' || e.key === '2') { usePw(1); return; } } if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (phase === 'play') pause(); else resume(); return; } if (e.key === 'ArrowLeft' || e.key === 'a') { keys.left = true; mouseNx = null; } if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true; });
 addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false; if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false; });
 
 // ---------- loop ----------
@@ -2800,6 +2964,7 @@ function frame(t) {
   else if (phase === 'menu') S.aim = Math.sin(t / 1800) * 0.5;
   if (phase !== 'play') setHum(0);
   if (phase !== 'paused') sync(gdt);
+  if (S.pw) pwHud(); else $('pw').style.display = 'none';
   hud(dt); $('pause').style.display = phase === 'play' ? 'block' : 'none'; { const vis = phase === 'play' ? 'visible' : 'hidden'; if ($('hud').style.visibility !== vis) { $('hud').style.visibility = $('chips').style.visibility = vis; $('mute').style.display = phase === 'play' || phase === 'paused' ? 'block' : 'none'; } }
   if (phase !== 'paused') wxFx(dt);
   if (S && S.ev && phase !== 'paused') { evacStep(dt); if (phase === 'cine') cineStep(dt); }
