@@ -292,7 +292,7 @@ button.wcard{color:#f4ecd8;text-shadow:none;text-align:left;font:inherit;width:1
 <div id="flash" class="ui"></div>
 <div id="overlay" class="ui"><h1 id="ov-title"></h1><div id="ov-lines"></div><div id="ov-body"></div><div id="cta"></div></div>
 
-<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script><script src="three.min.js"></script>
+<!-- portal:head --><script src="three.min.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -1435,7 +1435,14 @@ const STORE = {
   set: (k, v) => { try { if (CG) CG.data.setItem(k, v); else localStorage.setItem(k, v); } catch (e) {} }
 };
 const cgHappy = () => { try { if (CG) CG.game.happytime(); } catch (e) {} };
-const cgPlay = on => { if (!CG || on === cgOn) return; cgOn = on; try { on ? CG.game.gameplayStart() : CG.game.gameplayStop(); } catch (e) {} };
+let PK = false;            // Poki SDK ready
+const cgPlay = on => { if ((!CG && !PK) || on === cgOn) return; cgOn = on; try { if (CG) on ? CG.game.gameplayStart() : CG.game.gameplayStop(); if (PK) on ? PokiSDK.gameplayStart() : PokiSDK.gameplayStop(); } catch (e) {} };
+// a natural break before a level: Poki may show an ad here; everywhere else it starts straight away
+function adBreak(go) {
+  if (!PK || TEST) return go();
+  let done = false; const fin = () => { if (done) return; done = true; if (AU.master) AU.master.gain.value = AU.on ? 0.55 : 0; go(); };
+  try { PokiSDK.commercialBreak(() => { if (AU.master) AU.master.gain.value = 0; }).then(fin, fin); setTimeout(fin, 45000); } catch (e) { fin(); }
+}
 let SAVE = freshSave();
 function loadSave() {
   SAVE = freshSave();
@@ -1852,7 +1859,8 @@ function svTake(u) {
   if (q[0] === 'T') { const k = q[1]; S.mk[k]++; S.up[k] = 1; S.pm[k] = Math.pow(2.5, S.mk[k] - 1); toast(UP[k].label + ' · ' + MK[S.mk[k]].toUpperCase(), '#ffd24a', 22, '2.5× power'); sfx('evo'); shock(0, 0, 0xffe9a8, 420, 0.8); S.flash = 0.7; S.slow = 0.7; return true; }
   return false;
 }
-function startSurvival() {
+function startSurvival() { adBreak(startSurvivalNow); }
+function startSurvivalNow() {
   newGame(0, [], { name: 'SURVIVAL', surv: 1, waves: Infinity, pool: ['jeep'] }); useCell(); S.sector = 0; S.mod = null; S.seed = Math.floor(Math.random() * 4); S.next = svPlan(1);
   SAVE.sv = SAVE.sv || { wave: 0, score: 0, runs: 0 }; SAVE.sv.runs++; save();
   phase = 'play'; $('overlay').classList.add('hide'); $('toasts').textContent = ''; sfx('start'); perf.n = perf.t = 0; drag = null; cgPlay(true); svDrop();
@@ -2857,7 +2865,8 @@ function screenArmory(i) {
   }, 'armory'); $('overlay').scrollTop = sy; };
   draw();
 }
-function startLevel(i, load) {
+function startLevel(i, load) { adBreak(() => startLevelNow(i, load)); }
+function startLevelNow(i, load) {
   SAVE.load = load.slice(); save(); newGame(i, load); useCell();
   if (passPick && (SAVE.pass || 0) > 0 && (passPick === 'gun' || load.includes(passPick))) { const k = passPick; SAVE.pass--; save(); S.up[k] = MAXL; S.mk[k] = 3; S.pm[k] = Math.pow(2.5, 2); S.passK = k; setTimeout(() => toast('FINAL FORM PASS · ' + FIN[k][0], '#ffd76a', 22, 'for this level only'), 900); }
   passPick = null;
@@ -2925,7 +2934,8 @@ function proEnd(skip) {
     bt('START LEVEL 1<small>OUTPOST · REBUILD FROM THE CANNON</small>', () => startLevel(0, []), 'btn play exit');
   }, 'panel'); }, skip ? 0 : 2300);
 }
-function startDaily() {
+function startDaily() { adBreak(startDailyNow); }
+function startDailyNow() {
   const L = opLevel(dayNow()), ld = dPick && dPickN === L.dnum ? dPick : L.loan.slice(0, 2); newGame(DLI, ld, L); useCell(); phase = 'play'; $('fc').style.display = 'none'; S.tut = 0;
   $('overlay').classList.add('hide'); $('toasts').textContent = ''; sfx('start'); perf.n = perf.t = 0; drag = null; cgPlay(true);
 }
@@ -3108,6 +3118,7 @@ screenHome();
     try { sdk.game.loadingStop(); } catch (e) {}
   } catch (e) {}
 })();
+if (window.PokiSDK) PokiSDK.init().then(() => { PK = true; }, () => { PK = true; }).finally(() => { try { PokiSDK.gameLoadingFinished(); } catch (e) {} });
 resize();
 requestAnimationFrame(frame);
 window.__go = (i, w, load, rpd, atk, rng) => { Object.assign(SAVE.w, w || {}); SAVE.rpd = rpd || SAVE.rpd; SAVE.atk = atk || SAVE.atk || 0; SAVE.rng = rng || SAVE.rng || 0; for (let q = 0; q < i; q++) SAVE.done[q] = SAVE.done[q] || 3; startLevel(i, load || unlockedW().slice(-MAXW)); };
